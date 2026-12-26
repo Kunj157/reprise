@@ -18,12 +18,9 @@ You need Docker and about 6 GB of free disk space.
 
 ```bash
 docker build -t reprise-sim docker
-mkdir -p runs
-docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD/sim:/reprise/sim:ro" -v "$PWD/runs:/reprise/runs" \
-  reprise-sim sim/drive.sh sim/normal_drive.osc runs/normal
+sim/run.sh reprise-sim sim/normal_drive.osc runs/normal
 ```
 
 The folder `runs/normal` then holds the recording, the log and the measurement. Use a new folder for each run.
 
-`--network none` keeps the run alone. Without it, two runs at the same time see each other's robots, and their data mixes.
+Each run gets a Docker network of its own. On a shared network, two runs at the same time see each other's robots, and their data mixes.
