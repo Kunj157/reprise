@@ -32,11 +32,7 @@ jobs:
         run: docker build -t "$IMAGE:$GITHUB_SHA" docker
       - name: Drive to a goal
         timeout-minutes: 10
-        run: |
-          mkdir -p runs
-          docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp \
-            -v "$PWD/sim:/reprise/sim:ro" -v "$PWD/runs:/reprise/runs" \
-            "$IMAGE:$GITHUB_SHA" sim/drive.sh sim/normal_drive.osc runs/normal
+        run: sim/run.sh "$IMAGE:$GITHUB_SHA" sim/normal_drive.osc runs/normal
       - name: Show the measurement
         if: ${{ !cancelled() }}
         run: cat runs/normal/measurement.json >> "$GITHUB_STEP_SUMMARY"
