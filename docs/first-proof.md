@@ -84,7 +84,7 @@ Step 3 can cut off the edges of a box that touches the door frame. The tests mus
 
 The Reprise node is necessary because rosbag2 in Jazzy cannot record actions, and the runner drops the result of a failed goal.
 
-A dry run of the package installation on 2026-12-27 gave 2.9 GB on top of the 1.3 GB base image `ros:jazzy-ros-base`. The ROS package server keeps only the newest versions. So a separate workflow pushes the built image to the GitHub registry, and all runs use its digest.
+A dry run of the package installation on 2026-12-27 gave 2.9 GB on top of the 1.3 GB base image `ros:jazzy-ros-base`. The built image needs 5.1 GB of disk. The ROS package server keeps only the newest versions. So a separate workflow pushes the built image to the GitHub registry, and all runs use its digest.
 
 ## Pull requests
 
@@ -96,12 +96,13 @@ Each one goes into `dev`.
 4. `feature/rebuild`: make the world and the scenario from the recording. Unit tests cover the walls, the box and a drive without a box.
 5. `feature/proof`: all runs, the limits and the report.
 
-The runs go in parallel jobs on GitHub. A laptop runs one at a time.
+The runs go in parallel jobs on GitHub. A laptop runs one or two at a time. Each run has no network, because ROS 2 and Gazebo find each other between containers and then mix their data.
 
 ## Checked and open
 
 - Checked: Gazebo Harmonic gives correct laser ranges without a graphics card. A face at 1.75 m read 1.750 m, with one sensor and one box.
-- Open: the full robot also has a depth camera. The first pull request measures if a GitHub runner is fast enough.
+- Checked: a laptop with 8 processor cores can simulate the full robot with its depth camera. One drive took 37 seconds, at 0.9 of real time, and at about 1.0 after the start. The memory peak was 1.0 GB with the file cache. Two drives at the same time ran at 0.87 and 0.88.
+- Open: the same measurement on a GitHub runner.
 - Open: Nav2 and Gazebo do not give the same drive twice. The ten runs of each set show how large this effect is.
 
 ## Not part of this proof
