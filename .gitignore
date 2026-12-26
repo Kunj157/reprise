@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Recordings and results of runs
+/runs/
+*.mcap
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+
+# Tools
+.idea/
+.vscode/
+.DS_Store
