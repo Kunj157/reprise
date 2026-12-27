@@ -1,6 +1,6 @@
 [project]
 name = "reprise"
-version = "0.2.0"
+version = "0.2.1"
 description = "Turns a robot failure into a simulation test that blocks bad releases"
 readme = "README.md"
 license = "Apache-2.0"
