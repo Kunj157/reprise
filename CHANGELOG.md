@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- `reprise gate` drives all stored scenarios with a release of the robot and blocks it if one drive fails. GitHub runs it for each change of the robot, the scenarios or the simulation.
+- `reprise minimize` cuts a rebuilt drive as long as the robot still fails in the same step.
+- The first stored scenario: a faulty release with a robot radius of 0.32 m refused a door that is wide enough.
 - Rebuild: the box appears again at the moment when the robot first saw it. Before, it came too early. The first proof run found this.
 - The first proof on GitHub: forty original drives, their rebuilds, and a report that checks the limits of the plan.
 - `reprise rebuild` makes a simulation from a recording alone: walls from the map, and boxes from laser points on free floor.

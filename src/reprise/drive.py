@@ -1,7 +1,9 @@
 """Write a drive as files that the simulator and the scenario runner can use."""
 
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -49,6 +51,24 @@ def write(drive: Drive, folder: Path) -> None:
     for number, obstacle in enumerate(drive.obstacles):
         (folder / f"obstacle_{number}.sdf").write_text(_obstacle(obstacle.box))
     (folder / "drive.osc").write_text(_scenario(drive))
+
+
+def load(file: Path) -> Drive:
+    """Read a drive from JSON. `dataclasses.asdict` gives the same form."""
+    data = json.loads(file.read_text())
+    return Drive(
+        [_box(wall) for wall in data["walls"]],
+        Pose(**data["start"]),
+        Pose(**data["goal"]),
+        [
+            Obstacle(_box(one["box"]), Pose(**one["appears_at"]) if one["appears_at"] else None)
+            for one in data["obstacles"]
+        ],
+    )
+
+
+def _box(data: dict[str, Any]) -> Box:
+    return Box(Pose(**data["pose"]), data["length"], data["width"])
 
 
 def write_map(grid: Grid, folder: Path) -> None:
