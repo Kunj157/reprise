@@ -1,0 +1,74 @@
+name: Error rates of the gate
+
+# The drives of docs/gate-errors.md. The label "rates" on a pull request starts them.
+on:
+  push:
+    branches: [trial/rates]
+  pull_request:
+    branches: [dev]
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rates-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  releases:
+    name: Read the releases
+    if: github.event_name != 'pull_request' || github.event.label.name == 'rates'
+    runs-on: ubuntu-latest
+    outputs:
+      numbers: ${{ steps.read.outputs.numbers }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        run: echo "numbers=$(jq -c 'map(.release)' experiments/gate_errors/releases.json)" >> "$GITHUB_OUTPUT"
+
+  drive:
+    name: Release ${{ matrix.number }}
+    needs: releases
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        number: ${{ fromJson(needs.releases.outputs.numbers) }}
+    env:
+      DRIVES: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - name: Drive
+        run: |
+          mkdir -p runs/ends
+          python3 experiments/gate_errors/settings.py experiments/gate_errors/releases.json ${{ matrix.number }} runs/nav2.yaml
+          uv run -q reprise gate scenarios runs/nav2.yaml --only wide-door --work runs/gate --runs $DRIVES --report runs/report.json
+          jq '.scenarios[0].ends' runs/report.json > runs/ends/${{ matrix.number }}.json
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ends-${{ matrix.number }}
+          path: runs/ends
+          retention-days: 90
+
+  report:
+    name: Error report
+    needs: [releases, drive]
+    if: ${{ !cancelled() && needs.releases.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: ends-*
+          path: runs/ends
+          merge-multiple: true
+      - shell: bash
+        run: >
+          uv run -q python experiments/gate_errors/report.py experiments/gate_errors/releases.json runs/ends
+          | tee -a "$GITHUB_STEP_SUMMARY"
