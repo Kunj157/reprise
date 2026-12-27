@@ -5,13 +5,23 @@ description = "Turns a robot failure into a simulation test that blocks bad rele
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
-dependencies = ["mcap>=1.3", "mcap-ros2-support>=0.5.5", "numpy>=1.26"]
+dependencies = [
+    "mcap>=1.3",
+    "mcap-ros2-support>=0.5.5",
+    "numpy>=1.26",
+    "scipy>=1.18.1",
+]
 
 [project.scripts]
 reprise = "reprise.cli:main"
 
 [dependency-groups]
-dev = ["mypy", "pytest", "ruff"]
+dev = [
+    "mypy",
+    "pytest",
+    "ruff",
+    "scipy-stubs>=1.18.1.3",
+]
 
 [build-system]
 requires = ["hatchling"]

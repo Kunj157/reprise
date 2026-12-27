@@ -3,6 +3,7 @@
 This module reads only topics that a real robot also has. It is the only input of the rebuild.
 """
 
+import math
 from bisect import bisect_right
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -85,6 +86,22 @@ class Track:
         index = bisect_right(self.times, time)
         return self.poses[index - 1] if index else None
 
+    def between(self, time: float) -> Pose | None:
+        """Return the pose at this time, on a line between the two poses around it."""
+        index = bisect_right(self.times, time)
+        if index == 0:
+            return None
+        before = self.poses[index - 1]
+        if index == len(self.times):
+            return before
+        after = self.poses[index]
+        part = (time - self.times[index - 1]) / (self.times[index] - self.times[index - 1])
+        return Pose(
+            before.x + part * (after.x - before.x),
+            before.y + part * (after.y - before.y),
+            before.yaw + part * math.remainder(after.yaw - before.yaw, math.tau),
+        )
+
 
 @dataclass
 class Recording:
@@ -159,7 +176,7 @@ def _add_transform(recording: Recording, time: float, transform: Any) -> None:
     if (outer, inner) == (MAP_FRAME, ODOM_FRAME):
         recording.odom_in_map.add(time, pose)
     elif outer == ODOM_FRAME and inner in ROBOT_FRAMES:
-        recording.robot_in_odom.add(time, pose)
+        recording.robot_in_odom.add(_seconds(transform.header.stamp), pose)
     elif outer in ROBOT_FRAMES and inner == SCANNER_FRAME:
         recording.scanner_on_robot = pose
 
