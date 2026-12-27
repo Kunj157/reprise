@@ -2,9 +2,6 @@ name: Sensor faults
 
 # The drives of docs/sensor-faults.md. The label "faults" on a pull request starts them.
 on:
-  push:
-    branches: [feature/faults]
-    paths: [experiments/sensor_faults/cases.json]
   pull_request:
     branches: [dev]
     types: [labeled]

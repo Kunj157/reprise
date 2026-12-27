@@ -29,6 +29,8 @@ Each case has 10 runs with new values from `draw_cases.py`.
 
 The world, the map and the goal are those of the first proof. The fault begins between x = 0.8 m and x = 1.6 m, before the door.
 
+The cases of the final runs are in [cases.json](../experiments/sensor_faults/cases.json), drawn with the seed 2027. The trial runs used the seeds 7, 11 and 12, so no final case was seen before.
+
 The rules for an honest result and for the same failure are those of the [first proof](first-proof.md). There is one addition: Nav2 can also give up without a failed step, for example when it does not know its position any more. Then the place of the robot at the end counts.
 
 Trial runs on 2026-12-27 set these ranges. After a jump of more than about 1.6 m to the side, the path lies outside the small map around the robot, and Nav2 gives up at once.
