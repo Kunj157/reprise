@@ -51,3 +51,7 @@ If a simulation breaks or GitHub loses a result, only that block runs again. A c
 - It is one scenario and one simulated robot.
 - The releases differ only in four settings. Other faults can show less often.
 - The drives of one release run on different computers of GitHub. Their speed can change a result, as in a real use of the gate.
+
+## Results
+
+The final runs are in progress.
