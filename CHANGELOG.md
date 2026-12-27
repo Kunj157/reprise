@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - The server brings a release to the robots in stages. It looks at the drives of each stage with the rule of the gate, then goes on or takes the release back.
 - Only a release that passed the gate can start. A person can stop a rollout at any time.
-- `reprise gate --report FILE` writes the decision and the end of each drive.
+- The report of `reprise gate --report FILE` names the settings that the gate tested. The server accepts only these settings.
 - The web app shows each rollout with its stages, robots and drives.
 - `reprise-server add-robot NAME --no-releases` is for computers that only send recordings.
 - An experiment with eight simulated robots: a good release reaches all of them, and a faulty one comes back by itself.
