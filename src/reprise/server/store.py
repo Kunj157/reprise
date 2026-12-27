@@ -74,6 +74,9 @@ class Store:
     def fetch(self, key: str, file: Path) -> None:
         self._inside.download_file(self._bucket, key, str(file))
 
+    def save(self, key: str, file: Path) -> None:
+        self._inside.upload_file(str(file), self._bucket, key)
+
     def delete(self, key: str) -> None:
         self._inside.delete_object(Bucket=self._bucket, Key=key)
 

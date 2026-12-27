@@ -33,6 +33,12 @@ def main() -> int:
     why.add_argument("recording", type=Path)
     why.set_defaults(run=_triage)
 
+    show = commands.add_parser("view", help="make a file for the Rerun viewer")
+    show.add_argument("recording", type=Path)
+    show.add_argument("file", type=Path, help="new file that ends with .rrd")
+    show.add_argument("--rebuilt", type=Path, help="recording of the rebuilt drive, to see both side by side")
+    show.set_defaults(run=_view)
+
     build = commands.add_parser("rebuild", help="make a simulation from a recorded drive")
     build.add_argument("recording", type=Path, help="folder with the MCAP file and nav2.yaml")
     build.add_argument("folder", type=Path, help="new folder for the simulation")
@@ -78,6 +84,16 @@ def _end(arguments: argparse.Namespace) -> int:
 
 def _triage(arguments: argparse.Namespace) -> int:
     print(json.dumps(asdict(examine(read(arguments.recording))), indent=2))
+    return 0
+
+
+def _view(arguments: argparse.Namespace) -> int:
+    # Only this command needs the extra "view".
+    from reprise import view
+
+    view.write(
+        arguments.file, read(arguments.recording), read(arguments.rebuilt) if arguments.rebuilt else None
+    )
     return 0
 
 

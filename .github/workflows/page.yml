@@ -3,7 +3,6 @@ name: Page
 on:
   push:
     branches: [main]
-    paths: [site/**, .github/workflows/page.yml]
   workflow_dispatch:
 
 permissions:
@@ -15,14 +14,22 @@ concurrency:
   group: page
 
 jobs:
+  app:
+    uses: ./.github/workflows/web.yml
+
   page:
     name: Publish the page
+    needs: app
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: app
+          path: site/app
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

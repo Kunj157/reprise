@@ -1,6 +1,6 @@
 [project]
 name = "reprise"
-version = "0.9.0"
+version = "0.10.0"
 description = "Turns a robot failure into a simulation test that blocks bad releases"
 readme = "README.md"
 license = "Apache-2.0"
@@ -17,7 +17,11 @@ server = [
     "boto3>=1.40",
     "fastapi>=0.120",
     "psycopg[binary,pool]>=3.2",
+    "rerun-sdk>=0.47,<0.48",
     "uvicorn>=0.35",
+]
+view = [
+    "rerun-sdk>=0.47,<0.48",
 ]
 
 [project.scripts]

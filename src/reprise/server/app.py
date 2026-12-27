@@ -12,21 +12,27 @@ from uuid import UUID, uuid4
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.responses import RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 from psycopg import Connection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 
+from reprise.geometry import Pose
+from reprise.recording import RecordingError, read
 from reprise.server.database import migrate
 from reprise.server.groups import sort_in
 from reprise.server.inspect import BadTransfer, Refused, inspect
 from reprise.server.settings import Settings
 from reprise.server.store import Store
+from reprise.signature import DriveEnd
+from reprise.view import VERSION as VIEW
+from reprise.view import write
 
 Row = dict[str, Any]
 SHOWN = (
     "id, robot, name, release, size, sha256, state, refusal, created, checked, "
-    "result, failed_step, place, goal, seconds, kind, reason, spot, map, group_id"
+    "result, failed_step, place, goal, seconds, kind, reason, spot, map, group_id, rebuild_of"
 )
 
 
@@ -38,6 +44,8 @@ class NewRecording(BaseModel):
     """Text of the Nav2 settings of the robot."""
     size: int = Field(gt=0)
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    rebuild_of: UUID | None = None
+    """The recording that this simulated drive repeats."""
 
 
 def hash_of(token: str) -> str:
@@ -110,15 +118,23 @@ def create_app(settings: Settings) -> FastAPI:
         with pool.connection() as connection:
             row = connection.execute(find, (name, new.sha256)).fetchone()
             if not row:
+                if (
+                    new.rebuild_of
+                    and not connection.execute(
+                        "SELECT 1 FROM recordings WHERE id = %s AND state = 'stored' AND rebuild_of IS NULL",
+                        (new.rebuild_of,),
+                    ).fetchone()
+                ):
+                    raise HTTPException(422, "The server has no such original recording.")
                 identity = uuid4()
                 upload = store.begin(f"{identity}.mcap")
                 row = connection.execute(
                     """INSERT INTO recordings
-                    (id, robot, name, release, settings, sha256, size, part_size, upload)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING *""",
+                    (id, robot, name, release, settings, sha256, size, part_size, upload, rebuild_of)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING *""",
                     (
                         identity, name, new.name, new.release, new.settings,
-                        new.sha256, new.size, settings.part_bytes, upload,
+                        new.sha256, new.size, settings.part_bytes, upload, new.rebuild_of,
                     ),
                 ).fetchone()  # fmt: skip
                 if row:
@@ -187,7 +203,7 @@ def create_app(settings: Settings) -> FastAPI:
                 ),
             ).fetchone()
             assert new is not None
-            sort_in(connection, identity, facts)
+            sort_in(connection, identity, facts, new["rebuild_of"] is not None)
             return state_of(new)
 
     @app.get("/recordings", dependencies=[Depends(reader)])
@@ -201,7 +217,7 @@ def create_app(settings: Settings) -> FastAPI:
     ) -> list[Row]:
         with pool.connection() as connection:
             return connection.execute(
-                f"SELECT {SHOWN} FROM recordings WHERE state = %(state)s "
+                f"SELECT {SHOWN} FROM recordings WHERE state = %(state)s AND rebuild_of IS NULL "
                 "AND (%(robot)s::text IS NULL OR robot = %(robot)s) "
                 "AND (%(release)s::text IS NULL OR release = %(release)s) "
                 "AND (%(group)s::int IS NULL OR group_id = %(group)s) "
@@ -236,9 +252,16 @@ def create_app(settings: Settings) -> FastAPI:
             row = connection.execute(
                 f"SELECT {SHOWN}, settings FROM recordings WHERE id = %s", (identity,)
             ).fetchone()
-        if not row:
-            raise HTTPException(404, "There is no such recording.")
-        return row
+            if not row:
+                raise HTTPException(404, "There is no such recording.")
+            rebuilt = connection.execute(
+                "SELECT id, result, failed_step, place, created FROM recordings "
+                "WHERE rebuild_of = %s AND state = 'stored' ORDER BY created DESC, id LIMIT 1",
+                (identity,),
+            ).fetchone()
+        if rebuilt:
+            rebuilt["same"] = _end(row).same_as(_end(rebuilt))
+        return row | {"rebuilt": rebuilt}
 
     @app.get("/recordings/{identity}/file", dependencies=[Depends(reader)])
     def file(identity: UUID) -> RedirectResponse:
@@ -247,7 +270,37 @@ def create_app(settings: Settings) -> FastAPI:
             raise HTTPException(409, f"This recording is {row['state']}.")
         return RedirectResponse(store.link(key_of(row), row["name"]), 307)
 
+    @app.get("/recordings/{identity}/view", dependencies=[Depends(reader)])
+    def view(identity: UUID) -> Response:
+        """A file for the Rerun viewer. The first request makes it, and the storage keeps it."""
+        row = recording(identity)
+        if row["state"] != "stored":
+            raise HTTPException(409, f"This recording is {row['state']}.")
+        rebuilt = row["rebuilt"]
+        key = f"{identity}-{rebuilt['id'] if rebuilt else 'alone'}-{VIEW}.rrd"
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "view.rrd"
+            if store.exists(key):
+                store.fetch(key, file)
+            else:
+                drives = []
+                for one in (row, rebuilt) if rebuilt else (row,):
+                    store.fetch(key_of(one), Path(folder) / key_of(one))
+                    drives.append(read(Path(folder) / key_of(one)))
+                try:
+                    write(file, *drives)
+                except RecordingError as error:
+                    raise HTTPException(422, f"This recording has no view: {error}") from error
+                store.save(key, file)
+            return Response(file.read_bytes(), media_type="application/octet-stream")
+
+    if settings.web:
+        app.mount("/app", StaticFiles(directory=settings.web, html=True), name="app")
     return app
+
+
+def _end(row: Row) -> DriveEnd:
+    return DriveEnd(row["result"], row["failed_step"], Pose(*row["place"]) if row["place"] else None)
 
 
 def _sizes(row: Row) -> dict[int, int]:
