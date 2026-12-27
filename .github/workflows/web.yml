@@ -1,0 +1,41 @@
+name: Web app
+
+on:
+  pull_request:
+    branches: [dev, main]
+    paths: [web/**, src/**, deploy/**, scripts/demo*, pyproject.toml, uv.lock, .github/workflows/web.yml]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Browser test with a real server
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Drives of the demo
+        env:
+          SUM: 843c9408af95d006e2902da1a88fbb7558ef1ac94a9498ffbd7e3ff8d1382b19
+        run: |
+          curl -fsSL "https://github.com/Kunj157/reprise/releases/download/demo-1/demo-1.tar" -o "$RUNNER_TEMP/demo.tar"
+          echo "$SUM  $RUNNER_TEMP/demo.tar" | sha256sum -c
+          mkdir "$RUNNER_TEMP/demo"
+          tar -xf "$RUNNER_TEMP/demo.tar" -C "$RUNNER_TEMP/demo"
+      - run: scripts/demo.sh "$RUNNER_TEMP/demo"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser
+          path: web/test-results
+      - name: Stored copy for the public page
+        uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: web/dist
+          retention-days: 7

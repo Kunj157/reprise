@@ -113,7 +113,8 @@ function Workspace({ refuse }: { refuse: () => void }) {
         </nav>
         {STORED && (
           <p className="note">
-            Stored copy of a server with simulated drives. <a href="../">About Reprise</a>
+            Stored copy of a server. One simulated robot made all drives. The robot names and the releases are
+            invented. <a href="../">About Reprise</a>
           </p>
         )}
       </aside>
