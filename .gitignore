@@ -24,3 +24,4 @@ __pycache__/
 /build/
 /install/
 /log/
+/node_modules/

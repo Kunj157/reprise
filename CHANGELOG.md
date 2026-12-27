@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- A landing page with a live 3D view: real camera footage of a robot stands inside the walls that Reprise made from its map.
+- A 3D replay of the original drives and their rebuilds that the visitor can turn.
+- The search for objects on a real recording. It found a chair that the map does not show, and it missed the same chair in other parts of the drive.
+- A film of 84 seconds that follows one failure to the blocked release, with the code that draws it.
+
 ## [0.2.1] - 2026-12-27
 
 ### Added
