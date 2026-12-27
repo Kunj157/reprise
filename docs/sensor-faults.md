@@ -59,6 +59,10 @@ One more check: the minimizer gets one late and one turn recording. Its result m
 
 **Stop rule:** if the runs miss their limits after two changes to the method, the work on that fault stops, and the report says why.
 
+## Results
+
+The final runs are in progress.
+
 ## Known limits of the method
 
 - If no late scan arrives before the recording ends, the true delay is longer than the recording can show. The rebuild then uses the length of the silence.
