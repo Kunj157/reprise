@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [late-1, shift-1]
+        case: [late-1, turn-1]
     steps:
       - uses: actions/checkout@v7
       - run: pipx install uv
