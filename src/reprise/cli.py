@@ -53,6 +53,9 @@ def main() -> int:
     check.add_argument(
         "--runs", type=int, help="measure: always drive this number of times, and only count the goals"
     )
+    check.add_argument(
+        "--report", type=Path, help="new JSON file with the decision and the end of each drive"
+    )
     check.set_defaults(run=_gate)
     small.add_argument("--runs", type=int, default=2, help="drives for each question")
 
@@ -145,6 +148,9 @@ def _gate(arguments: argparse.Namespace) -> int:
         arguments.runs,
     )
     print(gate.table(verdicts))
+    if arguments.report:
+        content = {"decision": gate.overall(verdicts), "scenarios": [asdict(one) for one in verdicts]}
+        arguments.report.write_text(json.dumps(content, indent=1) + "\n")
     if arguments.runs is not None:
         return EXIT_CODES[Decision.UNDECIDED] if any(verdict.broken for verdict in verdicts) else 0
     return EXIT_CODES[gate.overall(verdicts)]
