@@ -44,6 +44,26 @@ export interface Details extends Recording {
   rebuilt: Rebuilt | null;
 }
 
+export interface Stage {
+  percent: number;
+  /** All robots that have the release in this stage. */
+  robots: string[];
+  goals: number;
+  drives: { robot: string; result: string; failed_step: string | null; created: string }[];
+}
+
+export interface Rollout {
+  id: number;
+  release: string;
+  previous: string | null;
+  /** The number of the stage that runs, or the last one that ran. The first one is 0. */
+  stage: number;
+  stages: Stage[];
+  state: "running" | "done" | "rolled back";
+  reason: string | null;
+  created: string;
+}
+
 /** The public page is built with this setting. It has no server. */
 export const STORED = import.meta.env.VITE_STORED === "1";
 
@@ -75,6 +95,9 @@ export const groups = async (signal: AbortSignal): Promise<Group[]> =>
 /** The newest 200 drives. */
 export const recordings = async (signal: AbortSignal): Promise<Recording[]> =>
   (await answer("/recordings?limit=200", "recordings.json", signal)).json();
+
+export const rollouts = async (signal: AbortSignal): Promise<Rollout[]> =>
+  (await answer("/rollouts", "rollouts.json", signal)).json();
 
 export const details = async (id: string, signal: AbortSignal): Promise<Details> =>
   (await answer(`/recordings/${id}`, `${id}.json`, signal)).json();

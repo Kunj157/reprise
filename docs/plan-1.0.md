@@ -13,6 +13,17 @@ Each part is one release. A part is done only when its check runs on GitHub and 
 | 0.10.0 | Web app: React, TypeScript, Rerun viewer | It shows groups, recordings, and original beside rebuild, with data from the backend. A browser test runs on GitHub. The public page shows a stored copy of the data |
 | 1.0.0 | Staged rollout on a simulated fleet | A faulty release goes back by itself, a good one reaches all robots |
 
+All parts are done. The [changelog](../CHANGELOG.md) has the details of each version.
+
+The results: [three kinds of failure](sensor-faults.md), [error rates of the gate](gate-errors.md) and [the rollout on eight simulated robots](https://github.com/Kunj157/reprise/actions/runs/52096018566).
+
+These points stay open after 1.0:
+
+- Nothing here ran on a real robot. Real data tested only the walls and the search for objects.
+- There is one robot model, one floor plan and one stored scenario.
+- The gate does not find every fault that shows only in some drives.
+- The server believes the results that its robots report, and it needs a proxy with TLS.
+
 ## Gate
 
 A sequential probability ratio test compares two robots, a good one and a bad one, and stops as soon as the drives fit clearly to one of them. Both kinds of error have a limit of 5 %.

@@ -93,6 +93,26 @@ tbody tr:hover { background: var(--card); }
 tr[aria-current] { background: var(--raised); }
 tr[aria-current]:hover { background: var(--raised); }
 
+.rollout { margin-top: 24px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.rollout .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.rollout h2 { font-size: 16px; line-height: 24px; font-weight: 500; }
+.rollout strong { font-weight: 500; }
+.rollout .failed { color: var(--laser); }
+.rollout time { margin-left: auto; color: var(--muted); }
+.rollout > p { color: var(--second); }
+.rollout ol { list-style: none; padding: 0; margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+.rollout ol > li { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; padding-top: 12px; border-top: 1px solid rgb(241 239 232 / 0.3); }
+.rollout ol > li.waiting { border-top-color: var(--line); color: var(--muted); }
+.rollout h3 { display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; font-weight: 500; }
+.rollout h3 span, .rollout ol p { color: var(--muted); font-weight: 400; }
+.rollout ul li { display: flex; align-items: center; gap: 12px; height: 28px; color: var(--second); }
+.rollout .waiting ul li { color: var(--muted); }
+.rollout ul li > span:first-child { width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marks { display: flex; gap: 4px; }
+.marks i { width: 8px; height: 16px; border-radius: 2px; background: var(--second); }
+/* A failure is lower too, so that the color is not the only sign. */
+.marks .aborted { height: 8px; align-self: end; background: var(--laser); }
+
 @media (max-width: 899px) {
   .workspace { display: block; }
   aside { position: static; height: auto; gap: 16px; padding: 16px 4px; border-right: 0; border-bottom: 1px solid var(--line); }

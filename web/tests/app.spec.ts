@@ -66,3 +66,15 @@ test("a wrong token shows no data", async ({ page }) => {
   await page.getByRole("button", { name: "Show the failures" }).click();
   await expect(page.getByRole("alert")).toHaveText("The server does not know this token");
 });
+
+test("the rollouts show which release came back", async ({ page }) => {
+  await open(page);
+  await page.getByRole("link", { name: /Rollouts/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Rollouts");
+  const faulty = page.getByRole("region", { name: "Release 2.5.0" });
+  await expect(faulty.getByText("Taken back")).toBeVisible();
+  await expect(faulty.getByText("Not reached")).toHaveCount(2);
+  const good = page.getByRole("region", { name: "Release 2.4.0" });
+  await expect(good.getByText("On all robots")).toBeVisible();
+  await expect(good.getByRole("img")).toHaveCount(11);
+});

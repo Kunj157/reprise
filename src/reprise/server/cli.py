@@ -25,6 +25,11 @@ def main() -> None:
     serve.add_argument("--port", type=int, default=8000)
     robot = commands.add_parser("add-robot", help="make a token for a robot, or replace its old one")
     robot.add_argument("name")
+    robot.add_argument(
+        "--no-releases",
+        action="store_true",
+        help="it only sends recordings, so new rollouts do not wait for it",
+    )
     commands.add_parser("triage", help="examine all stored recordings again, for example after a new rule")
     arguments = parser.parse_args()
     settings = from_environment()
@@ -43,9 +48,9 @@ def main() -> None:
     with psycopg.connect(settings.database) as connection:
         migrate(connection)
         connection.execute(
-            "INSERT INTO robots (name, token_hash) VALUES (%s, %s) "
-            "ON CONFLICT (name) DO UPDATE SET token_hash = excluded.token_hash",
-            (arguments.name, hash_of(token)),
+            "INSERT INTO robots (name, token_hash, takes_releases) VALUES (%s, %s, %s) ON CONFLICT (name) "
+            "DO UPDATE SET token_hash = excluded.token_hash, takes_releases = excluded.takes_releases",
+            (arguments.name, hash_of(token), not arguments.no_releases),
         )
     # The database keeps only a hash, so this is the only time that the token is visible.
     print(token)

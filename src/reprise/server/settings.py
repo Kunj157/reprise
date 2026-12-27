@@ -22,6 +22,8 @@ class Settings:
     part_bytes: int = 8 * MEGABYTE
     """S3 takes no part below 5 MB, apart from the last one."""
     link_seconds: int = 3600
+    release_token: str | None = None
+    """Who starts and stops rollouts sends this token. Without it, the server has no rollouts."""
     web: str | None = None
     """Folder with the built web app."""
 
@@ -42,5 +44,6 @@ def from_environment() -> Settings:
         store_secret=need("REPRISE_STORE_SECRET"),
         bucket=os.environ.get("REPRISE_BUCKET") or "recordings",
         read_token=need("REPRISE_READ_TOKEN"),
+        release_token=os.environ.get("REPRISE_RELEASE_TOKEN") or None,
         web=os.environ.get("REPRISE_WEB") or None,
     )

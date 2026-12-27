@@ -21,9 +21,9 @@ jobs:
           node-version: 22
       - name: Drives of the demo
         env:
-          SUM: 843c9408af95d006e2902da1a88fbb7558ef1ac94a9498ffbd7e3ff8d1382b19
+          SUM: 9acb297b06be4deba6e1b7410d746a79d9a06247ad343da9b5a36d77ed7a4026
         run: |
-          curl -fsSL "https://github.com/Kunj157/reprise/releases/download/demo-1/demo-1.tar" -o "$RUNNER_TEMP/demo.tar"
+          curl -fsSL "https://github.com/Kunj157/reprise/releases/download/demo-2/demo-2.tar" -o "$RUNNER_TEMP/demo.tar"
           echo "$SUM  $RUNNER_TEMP/demo.tar" | sha256sum -c
           mkdir "$RUNNER_TEMP/demo"
           tar -xf "$RUNNER_TEMP/demo.tar" -C "$RUNNER_TEMP/demo"
