@@ -1,1 +1,11 @@
-{"text": ["PLACEHOLDER"]}
+{
+ "text": [
+  "Somebody enters a robot radius of 0.32 m in the settings. The robot has 0.22 m, so it refuses a door that is wide enough. Reprise rebuilt this failure and tried six cuts. The robot still failed after five of them, so they stayed: the box is there from the start, the drive starts closer to the door, and the box is smaller in three steps.",
+  "This small scenario is stored now. Each change of the robot must drive it three times. The good release reached the goal in 3 of 3 drives. The faulty release reached it in 0 of 3, and the gate blocked it.",
+  "Three drives do not find a fault that shows only now and then."
+ ],
+ "links": [
+  {"text": "Good release, passed", "url": "https://github.com/Kunj157/reprise/actions/runs/52036858609"},
+  {"text": "Faulty release, blocked", "url": "https://github.com/Kunj157/reprise/actions/runs/52036862361"}
+ ]
+}

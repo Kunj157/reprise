@@ -175,10 +175,10 @@ async function results() {
     line.textContent = text;
     element("gate-text").append(line);
   }
-  if (gate.link) {
-    const link = Object.assign(document.createElement("a"), { href: gate.link.url, textContent: gate.link.text });
-    element("gate-text").append(link);
-  }
+  const links = document.createElement("p");
+  links.className = "links";
+  for (const { text, url } of gate.links) links.append(Object.assign(document.createElement("a"), { href: url, textContent: text }));
+  element("gate-text").append(links);
 }
 
 setPlaying(playing);
