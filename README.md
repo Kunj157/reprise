@@ -26,6 +26,8 @@ All robots in this project are simulated. A result here does not prove that the 
 
 A recording is a rosbag2 folder with MCAP files from a robot with Nav2. It holds the laser scans, the odometry, the transforms, the map, the behavior tree log, the goal and its result. The Nav2 settings lie next to it as `nav2.yaml`.
 
+In [a measurement with 40 releases](docs/gate-errors.md), the gate made no wrong decision about a clearly good or a clearly faulty release. If a fault shows only in some drives, the answer depends on chance.
+
 Limits of the rebuild today: one flat floor, a 2D laser scanner, obstacles with the shape of a box, and obstacles that do not move after they appear.
 
 Two faults of the robot itself also come back in the rebuild: laser scans that arrive late, and a localization that jumps to a wrong place. [The plan and the results](docs/sensor-faults.md) show how exact this is.
