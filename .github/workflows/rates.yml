@@ -46,7 +46,7 @@ jobs:
           mkdir -p runs/ends
           python3 experiments/gate_errors/settings.py experiments/gate_errors/releases.json ${{ matrix.number }} runs/nav2.yaml
           uv run -q reprise gate scenarios runs/nav2.yaml --only wide-door --work runs/gate --runs 10 --report runs/report.json
-          jq '.scenarios[0].ends' runs/report.json > runs/ends/${{ matrix.number }}-${{ matrix.block }}.json
+          jq '.scenarios[0].ends' runs/report.json | tee runs/ends/${{ matrix.number }}-${{ matrix.block }}.json
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

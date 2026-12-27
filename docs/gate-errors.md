@@ -44,7 +44,7 @@ They are fixed before the final runs.
 
 Three decisions about one release depend on each other. So the upper bound (95 % confidence) counts releases, not decisions. With about 20 releases of a kind, the bound cannot be lower than about 14 %, even without any error.
 
-If a simulation breaks, only its block runs again. A complete block never runs again. A release without all 30 drives makes the report fail.
+If a simulation breaks or GitHub loses a result, only that block runs again. A complete block never runs again. A release without all 30 drives makes the report fail.
 
 ## Limits of this experiment
 

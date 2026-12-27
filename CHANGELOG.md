@@ -23,6 +23,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `reprise-server triage` sorts all stored recordings again after a change of the rules.
 - A set of 17 recordings with a known cause. GitHub checks each rule with it.
 
+## [0.7.0] - 2026-12-27
+
+### Added
+
+- Two more kinds of failure. The rebuild finds late laser scans and a sudden jump of the localization in the recording, and repeats them in simulation.
+- The minimizer can leave out such a fault, move it to the start of the drive, and make it smaller.
+- [A plan with fixed limits](docs/sensor-faults.md) and its results: fifty original drives and their rebuilt drives.
+
+### Fixed
+
+- The server no longer stops at its first start when the storage needs longer than the server.
+
 ## [0.6.0] - 2026-12-27
 
 ### Added
