@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+### Added
+
+- `recorder`, a ROS 2 node in C++, keeps the last moments of a robot in memory and writes them to a file when a goal of Nav2 fails.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added
