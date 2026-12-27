@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The server connects a rebuilt drive with its original and says if both end in the same way.
 - `reprise view` writes the replay as a file for the Rerun viewer.
 - The public page has a stored copy of the web app with simulated drives. GitHub tests both in a browser before it publishes them.
+
 ## [0.9.0] - 2026-12-27
 
 ### Added
