@@ -1,9 +1,9 @@
 """Write a drive as files that the simulator and the scenario runner can use."""
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 
@@ -35,6 +35,27 @@ class Obstacle:
 
 
 @dataclass(frozen=True)
+class Jump:
+    """The robot suddenly believes that it is at another place. `offset` is the way there from the robot."""
+
+    offset: Pose
+    at: Pose | None
+    kind: Literal["jump"] = "jump"
+
+
+@dataclass(frozen=True)
+class LateScan:
+    """From a place on, each laser scan arrives this many seconds later. The time in it stays correct."""
+
+    delay: float
+    at: Pose | None
+    kind: Literal["late scan"] = "late scan"
+
+
+type Fault = Jump | LateScan
+
+
+@dataclass(frozen=True)
 class Drive:
     """All positions are in the frame of the map of the robot."""
 
@@ -42,6 +63,8 @@ class Drive:
     start: Pose
     goal: Pose
     obstacles: list[Obstacle] = field(default_factory=list)
+    faults: list[Fault] = field(default_factory=list)
+    """What was wrong with the data of the robot. Without a place, it is wrong from the start of the drive."""
 
 
 def write(drive: Drive, folder: Path) -> None:
@@ -50,6 +73,9 @@ def write(drive: Drive, folder: Path) -> None:
     (folder / "world.sdf").write_text(_world(drive.walls))
     for number, obstacle in enumerate(drive.obstacles):
         (folder / f"obstacle_{number}.sdf").write_text(_obstacle(obstacle.box))
+    if drive.faults:
+        faults = [asdict(fault) | {"near": NEAR} for fault in drive.faults]
+        (folder / "faults.json").write_text(json.dumps(faults, indent=1))
     (folder / "drive.osc").write_text(_scenario(drive))
 
 
@@ -64,7 +90,16 @@ def load(file: Path) -> Drive:
             Obstacle(_box(one["box"]), Pose(**one["appears_at"]) if one["appears_at"] else None)
             for one in data["obstacles"]
         ],
+        # Scenarios from before version 0.7 have no faults.
+        [_fault(one) for one in data.get("faults", [])],
     )
+
+
+def _fault(data: dict[str, Any]) -> Fault:
+    at = Pose(**data["at"]) if data["at"] else None
+    if data["kind"] == "jump":
+        return Jump(Pose(**data["offset"]), at)
+    return LateScan(data["delay"], at)
 
 
 def _box(data: dict[str, Any]) -> Box:
@@ -152,6 +187,17 @@ def _scenario(drive: Drive) -> str:
     actors = "".join(f"    obstacle_{number}: osc_actor\n" for number in range(len(drive.obstacles)))
     appear = "".join(_appear(number, obstacle) for number, obstacle in enumerate(drive.obstacles))
     start, goal = drive.start, drive.goal
+    late = any(isinstance(fault, LateScan) for fault in drive.faults)
+    robot = "late_scan" if late else "waffle"
+    scans = ""
+    if late:
+        bridge = "/scan_true@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan"
+        command = f"ros2 run ros_gz_bridge parameter_bridge {bridge}"
+        scans = f"        run_process('{command}', wait_for_shutdown: false)\n"
+    faults = ""
+    if drive.faults:
+        node = f"'python3 /reprise/sim/faults.py ' + {FOLDER} + '/faults.json'"
+        faults = f"        run_process({node}, wait_for_shutdown: false)\n"
     topics = ", ".join(f"'{topic}'" for topic in sorted(ROBOT_TOPICS))
     # The recorder waits until all topics exist, and Nav2 opens some of them only when it knows its place.
     # So everything starts at the same time. The goal waits for the recorder and for Nav2.
@@ -166,10 +212,10 @@ scenario drive:
     robot: differential_drive_robot
 {actors}    do serial:
         run_process('gz sim -r -s ' + {FOLDER} + '/world.sdf', wait_for_shutdown: false)
-        ros_launch('nav2_bringup', 'tb3_simulation_launch.py', [
+{scans}{faults}        ros_launch('nav2_bringup', 'tb3_simulation_launch.py', [
             key_value('use_simulator', 'False'),
             key_value('use_rviz', 'False'),
-            key_value('robot_sdf', '/reprise/sim/waffle.sdf.xacro'),
+            key_value('robot_sdf', '/reprise/sim/{robot}.sdf.xacro'),
             key_value('map', {FOLDER} + '/map.yaml'),
             key_value('params_file', {FOLDER} + '/nav2.yaml'),
             key_value('x_pose', '{start.x:.3f}'),
