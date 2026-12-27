@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from reprise.geometry import Pose
 from reprise.recording import RecordingError, read
+from reprise.server import rollouts
 from reprise.server.database import migrate
 from reprise.server.groups import sort_in
 from reprise.server.inspect import BadTransfer, Refused, inspect
@@ -87,7 +88,14 @@ def create_app(settings: Settings) -> FastAPI:
         if not hmac.compare_digest(token.credentials.encode(), settings.read_token.encode()):
             raise HTTPException(401, "This token cannot read recordings.")
 
+    def manager(token: Token) -> None:
+        # Without a token for releases, nobody can start a rollout.
+        known = settings.release_token
+        if not known or not hmac.compare_digest(token.credentials.encode(), known.encode()):
+            raise HTTPException(401, "This token cannot start or stop a rollout.")
+
     Robot = Annotated[str, Depends(robot)]
+    app.include_router(rollouts.router(pool, reader, manager, robot))
 
     def state_of(row: Row) -> Row:
         """Say what the robot still has to send."""
