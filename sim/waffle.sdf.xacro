@@ -2,6 +2,7 @@
 <!-- TurtleBot 3 Waffle from nav2_minimal_tb3_sim (Apache-2.0), without its depth camera. No recording uses the camera. -->
 <sdf version="1.6" xmlns:xacro="http://www.ros.org/wiki/xacro">
     <xacro:arg name="namespace" default=""/>
+    <xacro:property name="scan_topic" default="scan"/>
 
     <model name="turtlebot3_waffle"> 
       <pose>0.0 0.0 0.0 0.0 0.0 0.0</pose>
@@ -139,7 +140,7 @@
           <visualize>true</visualize>
           <pose>-0.064 0 0.15 0 0 0</pose>
           <update_rate>5</update_rate>
-          <topic>$(arg namespace)/scan</topic>
+          <topic>$(arg namespace)/${scan_topic}</topic>
           <gz_frame_id>base_scan</gz_frame_id>
           <ray>
             <scan>

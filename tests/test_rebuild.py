@@ -85,7 +85,7 @@ def drive_past(
         ranges = ranges + noise.normal(0, 0.01, len(ranges))
         believed = Pose(robot.x + noise.normal(0, 0.01), robot.y + noise.normal(0, 0.01), robot.yaw)
         recording.robot_in_odom.add(time, believed)
-        recording.scans.append(Scan(time, ranges, 0.0, math.radians(1), 20.0))
+        recording.scans.append(Scan(time, time, ranges, 0.0, math.radians(1), 20.0))
     return recording
 
 

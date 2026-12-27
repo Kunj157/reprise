@@ -11,6 +11,7 @@ from numpy.typing import NDArray
 from scipy import ndimage
 
 from reprise.drive import NEAR, SPAWN_TIME, Box, Drive, Obstacle
+from reprise.faults import jumps, late_scan
 from reprise.geometry import Pose
 from reprise.recording import Grid, Recording, RecordingError, Scan
 
@@ -35,7 +36,12 @@ def rebuild(recording: Recording) -> Drive:
     start = recording.robot_at(recording.goal_time)
     if start is None:
         raise RecordingError("The recording does not show where the robot started.")
-    return Drive(walls(recording.grid), start, recording.goal, obstacles(recording, recording.grid))
+    found_jumps, late = jumps(recording), late_scan(recording)
+    # After a jump, the robot does not know its place. So its laser points say nothing about the world.
+    until = found_jumps[0].time if found_jumps else math.inf
+    before = replace(recording, scans=[scan for scan in recording.scans if scan.time < until])
+    faults = [found.fault for found in sorted([*found_jumps, *late], key=lambda found: found.time)]
+    return Drive(walls(recording.grid), start, recording.goal, obstacles(before, recording.grid), faults)
 
 
 def _wall_cells(grid: Grid) -> Mask:

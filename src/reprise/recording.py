@@ -55,6 +55,9 @@ class Grid:
 @dataclass(frozen=True)
 class Scan:
     time: float
+    """When the scanner measured."""
+    arrival: float
+    """When the robot got the scan."""
     ranges: NDArray[np.float64]
     first_angle: float
     angle_step: float
@@ -148,6 +151,7 @@ def _add(recording: Recording, topic: str, time: float, content: Any) -> None:
             recording.scans.append(
                 Scan(
                     _seconds(content.header.stamp),
+                    time,
                     np.asarray(content.ranges, dtype=np.float64),
                     content.angle_min,
                     content.angle_increment,

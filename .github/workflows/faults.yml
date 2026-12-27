@@ -1,0 +1,42 @@
+name: Sensor faults
+
+on:
+  push:
+    branches: [feature/faults]
+
+permissions:
+  contents: read
+
+jobs:
+  pair:
+    name: ${{ matrix.fault }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        fault:
+          - 1.0 late 0.5
+          - 1.0 late 0.9
+          - 1.0 late 1.3
+          - 1.0 late 2.0
+          - 1.0 late 4.0
+          - 1.0 jump 0.6 0 0
+          - 1.0 jump 0 1.0 0
+          - 1.0 jump 2.0 1.5 0
+          - 1.0 jump 0 0 90
+          - 1.0 jump -1.5 -1.5 0
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - run: experiments/sensor_faults/pair.sh runs/pair ${{ matrix.fault }} | tee result.txt
+      - run: tail -1 result.txt >> "$GITHUB_STEP_SUMMARY"
+      - id: name
+        if: ${{ !cancelled() }}
+        run: echo "name=$(echo '${{ matrix.fault }}' | tr ' ' '_')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: pair-${{ steps.name.outputs.name }}
+          path: runs/pair
+          retention-days: 14
