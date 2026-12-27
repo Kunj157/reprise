@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import dataclass
+from itertools import pairwise
 from statistics import median
 
 from reprise.drive import NEAR, Fault, Jump, LateScan
@@ -12,6 +13,7 @@ JUMP_DISTANCE = 0.5  # metres; the localization corrects small errors all the ti
 JUMP_TURN = 0.5  # radians
 LATE = 0.3  # seconds more than before
 LATE_SCANS = 5  # a few late scans in a row can come from a busy computer
+SILENCE = 0.6  # seconds without any scan; the slowest usual scanner sends 5 scans per second
 
 
 @dataclass(frozen=True)
@@ -43,23 +45,33 @@ def jumps(recording: Recording) -> list[Found]:
 
 
 def late_scan(recording: Recording) -> list[Found]:
-    """Return the delay of the laser scans, if they came later from some moment on until the end."""
-    begin, end = recording.goal_time, recording.result_time
-    if begin is None:
+    """Return the delay of the laser scans, if they came later from some moment on until the end.
+
+    Nav2 can give up before the first late scan arrives. So the scans after the result count too. If none
+    comes at all, the silence is the delay: the true one is at least as long.
+    """
+    begin, end, scans = recording.goal_time, recording.end, recording.scans
+    if begin is None or end is None or len(scans) < 2 * LATE_SCANS:
         return []
-    scans = [scan for scan in recording.scans if end is None or scan.arrival <= end]
     lateness = [scan.arrival - scan.time for scan in scans]
-    if len(scans) < 2 * LATE_SCANS:
-        return []
-    usual = median(lateness[:LATE_SCANS])
+    # The first scans can be slow while all programs start, so the fastest one shows the usual way.
+    usual = min(lateness)
     first = len(scans)
     while first > 0 and lateness[first - 1] > usual + LATE:
         first -= 1
-    if len(scans) - first < LATE_SCANS:
+    late = lateness[first:]
+    pause = (scans[first].arrival if late else end) - scans[first - 1].arrival if first else 0.0
+    if late and (len(late) >= LATE_SCANS or pause >= SILENCE):
+        # The first late scan left the scanner when the fault began.
+        time, delay = scans[first].time, median(late) - usual
+    elif not late and pause >= SILENCE:
+        interval = median(after.time - before.time for before, after in pairwise(scans))
+        time, delay = scans[-1].time + interval, end - scans[-1].arrival
+    else:
         return []
-    delay = median(lateness[first:]) - usual
-    # The first late scan left the scanner when the fault began.
-    time = max(scans[first].time, begin)
+    if recording.result_time is not None and time >= recording.result_time:
+        return []
+    time = max(time, begin)
     robot = recording.robot_at(time)
     return [Found(time, LateScan(delay, _place(recording, time, robot) if robot else None))]
 

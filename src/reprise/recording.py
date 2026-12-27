@@ -115,6 +115,8 @@ class Recording:
     goal_time: float | None = None
     result: str | None = None
     result_time: float | None = None
+    end: float | None = None
+    """Time of the last message. A recorder goes on for a moment after the result."""
     odom_in_map: Track = field(default_factory=Track)
     robot_in_odom: Track = field(default_factory=Track)
     scanner_on_robot: Pose = field(default_factory=lambda: Pose(0.0, 0.0))
@@ -139,6 +141,7 @@ def read(path: Path) -> Recording:
                 if channel.topic not in ROBOT_TOPICS:
                     raise RecordingError(f"{channel.topic} is not a topic that a real robot logs.")
                 _add(recording, channel.topic, message.log_time / 1e9, content)
+                recording.end = max(recording.end or 0.0, message.log_time / 1e9)
     return recording
 
 
