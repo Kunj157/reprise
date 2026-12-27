@@ -18,6 +18,7 @@ from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 
 from reprise.server.database import migrate
+from reprise.server.groups import sort_in
 from reprise.server.inspect import BadTransfer, Refused, inspect
 from reprise.server.settings import Settings
 from reprise.server.store import Store
@@ -25,7 +26,7 @@ from reprise.server.store import Store
 Row = dict[str, Any]
 SHOWN = (
     "id, robot, name, release, size, sha256, state, refusal, created, checked, "
-    "result, failed_step, place, goal, seconds"
+    "result, failed_step, place, goal, seconds, kind, reason, spot, map, group_id"
 )
 
 
@@ -186,12 +187,14 @@ def create_app(settings: Settings) -> FastAPI:
                 ),
             ).fetchone()
             assert new is not None
+            sort_in(connection, identity, facts)
             return state_of(new)
 
     @app.get("/recordings", dependencies=[Depends(reader)])
     def recordings(
         robot: str | None = None,
         release: str | None = None,
+        group: int | None = None,
         state: str = "stored",
         limit: Annotated[int, Query(ge=1, le=200)] = 50,
         skip: Annotated[int, Query(ge=0)] = 0,
@@ -201,8 +204,30 @@ def create_app(settings: Settings) -> FastAPI:
                 f"SELECT {SHOWN} FROM recordings WHERE state = %(state)s "
                 "AND (%(robot)s::text IS NULL OR robot = %(robot)s) "
                 "AND (%(release)s::text IS NULL OR release = %(release)s) "
+                "AND (%(group)s::int IS NULL OR group_id = %(group)s) "
                 "ORDER BY created DESC, id LIMIT %(limit)s OFFSET %(skip)s",
-                {"state": state, "robot": robot, "release": release, "limit": limit, "skip": skip},
+                {
+                    "state": state,
+                    "robot": robot,
+                    "release": release,
+                    "group": group,
+                    "limit": limit,
+                    "skip": skip,
+                },
+            ).fetchall()
+
+    @app.get("/groups", dependencies=[Depends(reader)])
+    def groups() -> list[Row]:
+        """All groups of similar failures, the one with the most failures first."""
+        with pool.connection() as connection:
+            return connection.execute(
+                """SELECT groups.id, groups.kind, groups.failed_step, groups.map, groups.x, groups.y,
+                    count(*) AS failures, count(DISTINCT robot) AS robots,
+                    array_agg(DISTINCT release) AS releases,
+                    min(recordings.created) AS first, max(recordings.created) AS last,
+                    (array_agg(reason ORDER BY recordings.created DESC))[1] AS reason
+                FROM groups JOIN recordings ON group_id = groups.id
+                GROUP BY groups.id ORDER BY failures DESC, last DESC, groups.id"""
             ).fetchall()
 
     @app.get("/recordings/{identity}", dependencies=[Depends(reader)])

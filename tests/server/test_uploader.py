@@ -16,7 +16,7 @@ import httpx
 import psycopg
 import pytest
 import uvicorn
-from bags import result, step, write
+from bags import empty_map, result, step, write
 
 from reprise.server.app import create_app, hash_of
 from reprise.server.database import migrate
@@ -60,7 +60,7 @@ def robot(settings: Settings, tmp_path: Path) -> Path:
     noise = [(1.0, step(os.urandom(MEGABYTE).hex(), "RUNNING")) for _ in range(28)]
     write(
         drive / "drive_0.mcap",
-        [*noise, (2.0, step("ComputePathToPose", "FAILURE")), (3.0, result("aborted"))],
+        [(0.5, empty_map()), *noise, (2.0, step("ComputePathToPose", "FAILURE")), (3.0, result("aborted"))],
     )
     return folder
 

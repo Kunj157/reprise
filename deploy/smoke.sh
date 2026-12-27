@@ -19,9 +19,13 @@ PYTHONPATH=tests uv run -q python - "$work/drive.mcap" <<'PYTHON'
 import sys
 from pathlib import Path
 
-from bags import result, step, write
+from bags import empty_map, result, step, write
 
-write(Path(sys.argv[1]), [(2.0, step("ComputePathToPose", "FAILURE")), (3.0, result("aborted"))])
+write(Path(sys.argv[1]), [
+    (1.0, empty_map()),
+    (2.0, step("ComputePathToPose", "FAILURE")),
+    (3.0, result("aborted")),
+])
 PYTHON
 python3 deploy/smoke.py http://127.0.0.1:8463 "$token" "$REPRISE_READ_TOKEN" "$work/drive.mcap"
 # The recording is still there after a new start.
