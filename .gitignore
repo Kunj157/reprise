@@ -25,3 +25,7 @@ __pycache__/
 /install/
 /log/
 /node_modules/
+/web/node_modules/
+/web/dist/
+/web/test-results/
+/web/public/data/

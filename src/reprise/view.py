@@ -40,7 +40,7 @@ def write(file: Path, original: Recording, rebuilt: Recording | None = None) -> 
     views = [_view(name, names[name], drive) for name, drive in drives.items()]
     blueprint = rrb.Blueprint(
         rrb.Horizontal(*views),
-        rrb.TimePanel(state="collapsed", timeline=TIMELINE),
+        rrb.TimePanel(state="collapsed", timeline=TIMELINE, loop_mode="all"),
         rrb.BlueprintPanel(state="hidden"),
         rrb.SelectionPanel(state="hidden"),
         rrb.TopPanel(state="hidden"),
@@ -60,10 +60,15 @@ def _view(name: str, title: str, drive: Recording) -> rrb.Spatial3DView:
     y = drive.grid.y + rows * drive.grid.resolution / 2
     size = max(rows, columns) * drive.grid.resolution
     eye = rrb.EyeControls3D(
-        position=(x, y - size * 0.45, size * 0.95), look_target=(x, y, 0.0), eye_up=(0.0, 0.0, 1.0)
+        position=(x, y - size * 0.42, size * 0.76), look_target=(x, y, 0.0), eye_up=(0.0, 0.0, 1.0)
     )
     return rrb.Spatial3DView(
-        origin=name, name=title, background=(17, 17, 16), line_grid=False, eye_controls=eye
+        origin=name,
+        name=title,
+        titlebar=False,
+        background=(17, 17, 16),
+        line_grid=False,
+        eye_controls=eye,
     )
 
 
@@ -138,7 +143,7 @@ def _boxes(boxes: list[Box], color: Color) -> rr.Boxes3D:
 
 def _mark(place: Pose, text: str) -> rr.Points3D:
     return rr.Points3D(
-        [(place.x, place.y, 0.6)], radii=0.1, colors=[FAILURE], labels=[text], show_labels=True
+        [(place.x, place.y, 1.0)], radii=0.1, colors=[FAILURE], labels=[text], show_labels=True
     )
 
 
