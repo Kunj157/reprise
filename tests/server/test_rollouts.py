@@ -74,7 +74,7 @@ def test_a_faulty_release_goes_back_by_itself(fleet: TestClient) -> None:
     assert rounds(fleet, "2.1", "aborted") == [1, 1]
     rollout = newest(fleet)
     assert (rollout["state"], rollout["previous"]) == ("rolled back", "2.0")
-    assert rollout["reason"] == "Only 0 of 2 drives in stage 1 reached the goal"
+    assert rollout["reason"] == "0 of 2 drives in stage 1 reached the goal"
     assert {wanted(fleet, robot) for robot in ROBOTS} == {"2.0"}
 
 

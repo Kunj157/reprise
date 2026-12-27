@@ -160,7 +160,7 @@ def _advance(connection: Connection[DictRow], rollout: Row) -> None:
     decision = assess(drives, reached(rollout["robots"], rollout["stages"][stage]), RULE)
     if decision is Decision.BLOCKED:
         goals = sum(goal for _, goal in drives)
-        reason = f"Only {goals} of {len(drives)} drives in stage {stage + 1} reached the goal"
+        reason = f"{goals} of {len(drives)} drives in stage {stage + 1} reached the goal"
         _end(connection, rollout["id"], "rolled back", reason)
     elif decision is Decision.PASS and stage + 1 == len(rollout["stages"]):
         _end(connection, rollout["id"], "done", None)

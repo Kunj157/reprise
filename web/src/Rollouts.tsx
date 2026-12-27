@@ -47,7 +47,7 @@ function StageOf({ stage, number, reached }: { stage: Stage; number: number; rea
         Stage {number + 1} <span>{plural(stage.robots.length, "robot")}</span>
       </h3>
       <ul>
-        {stage.robots.map((robot) => {
+        {(reached ? stage.robots : []).map((robot) => {
           const drives = stage.drives.filter((one) => one.robot === robot);
           return (
             <li key={robot}>
