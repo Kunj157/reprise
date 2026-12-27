@@ -38,15 +38,21 @@ def rebuild(recording: Recording) -> Drive:
     return Drive(walls(recording.grid), start, recording.goal, obstacles(recording, recording.grid))
 
 
-def walls(grid: Grid) -> list[Box]:
-    """Cover the walls with as few boxes as a simple search finds.
+def _wall_cells(grid: Grid) -> Mask:
+    """Return the cells with a wall, with one more cell on each side of the map.
 
-    A map from a real scanner has holes in its walls. So each cell at the edge of the free floor is a
-    wall too. This also closes the ways into places that the robot never saw.
+    A map from a real scanner has holes in its walls. So each cell at the edge of the free floor is a wall
+    too.
+    This also closes the ways into places that the robot never saw.
     """
     cells = np.pad(grid.cells, 1, constant_values=-1)
     free = (cells >= 0) & (cells < FREE)
-    left = (cells >= OCCUPIED) | (_grow(free, 1) & ~free)
+    return (cells >= OCCUPIED) | (_grow(free, 1) & ~free)
+
+
+def walls(grid: Grid) -> list[Box]:
+    """Cover the walls with as few boxes as a simple search finds."""
+    left = _wall_cells(grid)
     boxes = []
     for row, column in np.argwhere(left):
         if not left[row, column]:
@@ -89,7 +95,7 @@ def obstacles(recording: Recording, grid: Grid) -> list[Obstacle]:
             seen = view.points[near_group[tuple(_cells(grid, view.points).T)]]
             points.append(seen)
             eyes.append(np.tile([view.robot.x, view.robot.y], (len(seen), 1)))
-        box = _box(np.concatenate(points), np.concatenate(eyes).mean(axis=0), grid)
+        box = _box(np.concatenate(points), np.concatenate(eyes)[0], grid)
         found.append(Obstacle(box, _first_seen(views, box)))
     return found
 
@@ -151,7 +157,8 @@ def _place(pose: Pose, points: Points) -> Points:
 
 def _far_from_walls(grid: Grid) -> Mask:
     free = (grid.cells >= 0) & (grid.cells < FREE)
-    return free & ~_grow(grid.cells >= OCCUPIED, round(WALL_MARGIN / grid.resolution))
+    near_wall = _grow(_wall_cells(grid), round(WALL_MARGIN / grid.resolution))
+    return free & ~near_wall[1:-1, 1:-1]
 
 
 def _cells(grid: Grid, points: Points) -> NDArray[np.int64]:
@@ -185,16 +192,17 @@ def _box(points: Points, eye: Points, grid: Grid) -> Box:
         high[deep] += missing
 
     # Points close to a wall were ignored. So a box that ends just before a wall goes on to the wall.
-    wide = 1 - deep
-    depths = np.linspace(low[deep], high[deep], 13)
-    for ends, direction in ((low, -1), (high, 1)):
-        for step in np.arange(0.0, WALL_MARGIN + 2 * grid.resolution, 0.01):
-            side = np.empty((len(depths), 2))
-            side[:, deep], side[:, wide] = depths, ends[wide] + direction * step
-            cells = np.clip(_cells(grid, side @ axes.T), 0, np.array(grid.cells.shape) - 1)
-            if (grid.cells[tuple(cells.T)] >= OCCUPIED).any():
-                ends[wide] += direction * step
-                break
+    for along in (0, 1):
+        across = 1 - along
+        line = np.linspace(low[across], high[across], 13)
+        for ends, direction in ((low, -1), (high, 1)):
+            for step in np.arange(0.0, WALL_MARGIN + 2 * grid.resolution, 0.01):
+                side = np.empty((len(line), 2))
+                side[:, across], side[:, along] = line, ends[along] + direction * step
+                cells = np.clip(_cells(grid, side @ axes.T), 0, np.array(grid.cells.shape) - 1)
+                if (grid.cells[tuple(cells.T)] >= OCCUPIED).any():
+                    ends[along] += direction * step
+                    break
     middle = axes @ ((low + high) / 2)
     return Box(Pose(float(middle[0]), float(middle[1]), float(yaw)), *(float(size) for size in high - low))
 
