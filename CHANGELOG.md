@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- `reprise end` says how a recorded drive ended: the result, the first step that failed and the place of the robot.
+- The reader refuses a recording with topics that only a simulator has.
 - An image with ROS 2, Nav2, Gazebo and the scenario runner. In it, a simulated robot drives to a goal, and the drive is recorded.
 - GitHub runs this drive for each change of the image or the scenario. An image from `dev` that passes goes to the registry.
 - The plan for the first proof: a robot finds its way blocked, and Reprise repeats the failure from the recording alone.
