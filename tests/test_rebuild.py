@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pytest
 
-from reprise.drive import Box
+from reprise.drive import NEAR, SPAWN_TIME, Box
 from reprise.geometry import Pose
 from reprise.rebuild import rebuild, walls
 from reprise.recording import Grid, Recording, Scan, Track
@@ -61,7 +61,12 @@ def room_map() -> Grid:
 
 
 def drive_past(
-    box: Box | None, appears_at: float = 0.6, seed: int = 1, until: float = 2.0, lane: float = 0.0
+    box: Box | None,
+    appears_at: float = 0.6,
+    seed: int = 1,
+    until: float = 2.0,
+    lane: float = 0.0,
+    speed: float = 0.25,
 ) -> Recording:
     """Drive from x = 0 towards the door, and change to the lane before it.
 
@@ -72,7 +77,7 @@ def drive_past(
     recording.odom_in_map.add(0.0, Pose(0.0, 0.0))
     recording.scanner_on_robot = Pose(-0.064, 0.0)
     for step in range(round(until / 0.05) + 1):
-        time = step * 0.2
+        time = step * 0.05 / speed
         aside = lane * min(step / 40, 1.0)
         robot = Pose(step * 0.05, aside + 0.1 * math.sin(step / 8), 0.1 * math.cos(step / 8))
         there = [box] if box and robot.x >= appears_at else []
@@ -99,7 +104,20 @@ def test_finds_the_box_in_the_door(low: float, high: float, shift: float) -> Non
     assert min(corner.y for corner in corners) == pytest.approx(low, abs=0.06)
     assert max(corner.y for corner in corners) == pytest.approx(high, abs=0.06)
     assert obstacle.appears_at is not None
-    assert obstacle.appears_at.x == pytest.approx(0.6, abs=0.1)
+
+
+@pytest.mark.parametrize("speed", [0.15, 0.25, 0.5])
+def test_the_box_is_visible_again_at_the_moment_when_the_robot_first_saw_it(speed: float) -> None:
+    recording = drive_past(block(2.925, -0.4, 3.225, 0.8), appears_at=0.8, speed=speed)
+    [obstacle] = rebuild(recording).obstacles
+    place = obstacle.appears_at
+    assert place is not None
+    times = np.arange(0, 2.0 / speed, 0.01)
+    robots = [recording.robot_in_odom.between(time) for time in times]
+    starts = next(
+        time for time, robot in zip(times, robots, strict=True) if robot and robot.distance(place) <= NEAR
+    )
+    assert starts + SPAWN_TIME == pytest.approx(0.8 / speed, abs=0.15)
 
 
 @pytest.mark.parametrize(
