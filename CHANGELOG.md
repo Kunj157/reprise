@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- A check of the whole chain: the recorder saves a failure, `reprise minimize` cuts it, and the gate passes the good release and blocks the faulty one.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
