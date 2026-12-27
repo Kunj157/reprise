@@ -19,6 +19,9 @@ server = [
     "psycopg[binary,pool]>=3.2",
     "uvicorn>=0.35",
 ]
+view = [
+    "rerun-sdk>=0.47,<0.48",
+]
 
 [project.scripts]
 reprise = "reprise.cli:main"
