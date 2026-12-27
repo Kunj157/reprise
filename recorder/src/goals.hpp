@@ -47,9 +47,7 @@ public:
     const Goal * newest = nullptr;
     for (const auto & goal : goals) {
       const bool newer = !current_ || goal.accepted > current_->accepted;
-      if (is_active(goal.status) && newer && goal.id != last_ &&
-        (!newest || goal.accepted > newest->accepted))
-      {
+      if (is_active(goal.status) && newer && (!newest || goal.accepted > newest->accepted)) {
         newest = &goal;
       }
     }
@@ -60,7 +58,6 @@ public:
       }
       current_ = *newest;
     } else if (change.ended) {
-      last_ = current_->id;
       current_.reset();
     }
     return change;
@@ -68,7 +65,6 @@ public:
 
 private:
   std::optional<Goal> current_;
-  std::string last_;
 };
 
 }  // namespace reprise
