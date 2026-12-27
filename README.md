@@ -88,6 +88,26 @@ The web app at `http://127.0.0.1:8451/app/` shows the groups, their drives, and 
 
 To send a rebuilt drive, write the ID of the original recording into a file `rebuild_of` in the folder of the rebuilt recording. The ID is in `upload.json`. `reprise view RECORDING FILE.rrd --rebuilt RECORDING` writes the same replay for the [Rerun viewer](https://rerun.io) without a server.
 
+## Bring a release to the robots in stages
+
+`reprise gate --report FILE` writes the decision of the gate. The server starts a rollout only for a release that passed.
+
+```bash
+curl -X POST http://127.0.0.1:8451/rollouts -H "Authorization: Bearer $REPRISE_RELEASE_TOKEN" -H "Content-Type: application/json" \
+  -d "$(jq -n --rawfile settings robot/nav2.yaml --slurpfile gate runs/gate.json '{release: "2.4.0", settings: $settings, gate: $gate[0]}')"
+```
+
+1. The first stage has 1 % of the robots, then 25 %, then all. Each stage has at least one robot. `stages` changes this.
+2. A robot asks `GET /robot/release` before each drive and reports the end of the drive with `POST /robot/drives`.
+3. The same rule as in the gate looks at the drives of the stage. If the evidence is good and each robot of the stage drove, the next stage begins.
+4. If the evidence is bad, or if 10 drives do not decide, the server takes the release back. All robots get the release from before.
+
+The first rollout has no release before it. If the server takes it back, it answers 404, and each robot must return to the settings that it had on its own. The server believes the results that its robots report. It accepts only the settings that the gate tested.
+
+A robot that is switched off holds its stage. `POST /rollouts/ID/stop` takes a release back by hand. For a computer that only sends rebuilt drives, use `add-robot NAME --no-releases`.
+
+`experiments/fleet/run.sh runs/fleet` shows this with eight simulated robots. Each drive runs in the simulator. A good release reaches all of them. A faulty release passes a gate that knows only a free way, fails on the first robot and comes back. [This is the run on GitHub](https://github.com/Kunj157/reprise/actions/runs/52096018566).
+
 The server speaks plain HTTP. Put a proxy with TLS in front of it before robots use it over an open network.
 
 ## Try it
@@ -119,6 +139,7 @@ To record the faulty release and cut the failure to a scenario again, run `exper
 - `web`: the web app in React and TypeScript with the Rerun viewer. `scripts/demo.sh` tests it in a browser with a real server.
 - `uploader`: the program that sends recordings from the robot to the server.
 - `recorder`: the ROS 2 node for the robot, and its tests that run without ROS.
+- `experiments/fleet`: the rollout on eight simulated robots.
 - `experiments/blocked_door`: the forty pairs of the proof, their positions and the report.
 - `robot`: the settings of the release that the gate checks. `scenarios`: the stored failures.
 - `site`: the page.
