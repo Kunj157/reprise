@@ -58,7 +58,8 @@ def send(file: Path, name: str, robot: str, release: str, original: str | None =
 def roll_out(rollout: dict[str, Any]) -> None:
     """Report the drives of a real rollout again, in their order. The server must decide the same."""
     settings = f"# Settings of {rollout['release']}\n"
-    new = {"release": rollout["release"], "settings": settings, "gate": {"decision": "pass"}}
+    gate = {"decision": "pass", "settings_sha256": hashlib.sha256(settings.encode()).hexdigest()}
+    new = {"release": rollout["release"], "settings": settings, "gate": gate}
     begun = json.loads(ask("/rollouts", os.environ["REPRISE_RELEASE_TOKEN"], new))
     for stage in rollout["stages"]:
         for drive in stage["drives"]:

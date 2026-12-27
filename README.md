@@ -100,6 +100,8 @@ curl -X POST http://127.0.0.1:8451/rollouts -H "Authorization: Bearer $REPRISE_R
 3. The same rule as in the gate looks at the drives of the stage. If the evidence is good and each robot of the stage drove, the next stage begins.
 4. If the evidence is bad, or if 10 drives do not decide, the server takes the release back. All robots get the release from before.
 
+The first rollout has no release before it. If the server takes it back, it answers 404, and each robot must return to the settings that it had on its own. The server believes the results that its robots report. It accepts only the settings that the gate tested.
+
 A robot that is switched off holds its stage. `POST /rollouts/ID/stop` takes a release back by hand. For a computer that only sends rebuilt drives, use `add-robot NAME --no-releases`.
 
 `experiments/fleet/run.sh runs/fleet` shows this with eight simulated robots. Each drive runs in the simulator. A good release reaches all of them. A faulty release passes a gate that knows only a free way, fails on the first robot and comes back.

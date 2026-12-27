@@ -1,6 +1,7 @@
 """The command `reprise`."""
 
 import argparse
+import hashlib
 import json
 import shutil
 import sys
@@ -165,7 +166,13 @@ def _gate(arguments: argparse.Namespace) -> int:
     )
     print(gate.table(verdicts))
     if arguments.report:
-        content = {"decision": gate.overall(verdicts), "scenarios": [asdict(one) for one in verdicts]}
+        content = {
+            "decision": gate.overall(verdicts),
+            # A server starts a rollout only with these settings, and not from a fixed number of drives.
+            "settings_sha256": hashlib.sha256(arguments.settings.read_bytes()).hexdigest(),
+            "fixed_runs": arguments.runs,
+            "scenarios": [asdict(one) for one in verdicts],
+        }
         arguments.report.write_text(json.dumps(content, indent=1) + "\n")
     if arguments.runs is not None:
         return EXIT_CODES[Decision.UNDECIDED] if any(verdict.broken for verdict in verdicts) else 0

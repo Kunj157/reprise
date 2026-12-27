@@ -1,3 +1,4 @@
+import hashlib
 from dataclasses import replace
 from typing import Any
 from uuid import uuid4
@@ -25,7 +26,13 @@ def fleet(settings: Settings) -> Any:
 
 
 def begin(client: TestClient, release: str, decision: str = "pass", **more: Any) -> Any:
-    new = {"release": release, "settings": f"# {release}", "gate": {"decision": decision}} | more
+    settings = more.pop("settings", f"# {release}")
+    gate = {
+        "decision": decision,
+        "settings_sha256": hashlib.sha256(settings.encode()).hexdigest(),
+        "fixed_runs": None,
+    }
+    new = {"release": release, "settings": settings, "gate": gate | more.pop("gate", {})} | more
     return client.post("/rollouts", json=new, headers=MANAGER)
 
 
@@ -78,12 +85,20 @@ def test_a_faulty_release_goes_back_by_itself(fleet: TestClient) -> None:
     assert {wanted(fleet, robot) for robot in ROBOTS} == {"2.0"}
 
 
+def test_without_a_release_before_the_server_names_none(fleet: TestClient) -> None:
+    begin(fleet, "2.0")
+    rounds(fleet, "2.0", "aborted")
+    assert newest(fleet)["state"] == "rolled back"
+    assert {wanted(fleet, robot) for robot in ROBOTS} == {None}
+
+
 def test_only_drives_of_the_stage_count_and_each_one_once(fleet: TestClient) -> None:
     begin(fleet, "2.0")
     first = newest(fleet)["stages"][0]["robots"][0]
     other = next(robot for robot in ROBOTS if robot != first)
     drive(fleet, other, "2.0", "aborted")
     drive(fleet, first, "1.9", "aborted")
+    drive(fleet, first, "2.0", "canceled")
     same = str(uuid4())
     for _ in range(3):
         drive(fleet, first, "2.0", "aborted", id=same)
@@ -96,6 +111,8 @@ def test_who_can_start_a_rollout(fleet: TestClient, client: TestClient) -> None:
     assert begin(fleet, "2.0", "BLOCKED").status_code == 422
     assert begin(fleet, "2.0", stages=[50, 10, 100]).status_code == 422
     assert begin(fleet, "2.0", stages=[1, 50]).status_code == 422
+    assert begin(fleet, "2.0", gate={"fixed_runs": 20}).status_code == 422
+    assert begin(fleet, "2.0", gate={"settings_sha256": "0" * 64}).status_code == 422
     assert begin(client, "2.0").status_code == 401  # this server has no token for releases
     assert begin(fleet, "2.0").status_code == 201
     assert begin(fleet, "2.1").status_code == 409

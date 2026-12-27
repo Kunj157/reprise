@@ -21,7 +21,8 @@ def assess(drives: Sequence[tuple[str, bool]], robots: Sequence[str], rule: Rule
     """Look at the drives of one stage in their order: the robot, and if it reached its goal.
 
     PASS needs enough evidence and at least one drive of each robot in the stage. After enough evidence for a
-    good release, the test begins again, so that later failures still count.
+    good release, the test begins again, so that later failures still count. One failure then holds the stage
+    until there is enough new evidence.
     """
     passed = False
     goals = failures = 0
@@ -37,4 +38,4 @@ def assess(drives: Sequence[tuple[str, bool]], robots: Sequence[str], rule: Rule
                 # A release that nobody can judge must not go further.
                 return Decision.BLOCKED
     everybody = set(robots) <= {robot for robot, _ in drives}
-    return Decision.PASS if passed and everybody else Decision.UNDECIDED
+    return Decision.PASS if passed and everybody and not failures else Decision.UNDECIDED

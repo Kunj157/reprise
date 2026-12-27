@@ -25,6 +25,12 @@ def test_a_good_stage_needs_evidence_and_each_robot() -> None:
     assert assess([("a", True)] * 5 + [("b", True)], ["a", "b"], RULE) is Decision.PASS
 
 
+def test_a_failure_after_good_evidence_holds_the_stage() -> None:
+    drives = [("a", True)] * 5 + [("a", False), ("b", True)]
+    assert assess(drives, ["a", "b"], RULE) is Decision.UNDECIDED
+    assert assess(drives + [("b", True)] * 8, ["a", "b"], RULE) is Decision.PASS
+
+
 def test_failures_stop_a_stage() -> None:
     assert assess([("a", False)] * 2, ["a"], RULE) is Decision.BLOCKED
     # Also after enough evidence, while the stage waits for a robot.

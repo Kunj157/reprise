@@ -1,5 +1,6 @@
 """Rollouts: people start them, robots ask for their release and report each drive."""
 
+import hashlib
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -31,7 +32,8 @@ class NewDrive(BaseModel):
     id: UUID
     """The robot invents it, so that a repeated report counts once."""
     release: str = Field(max_length=100)
-    result: str = Field(pattern="^(succeeded|aborted)$")
+    result: str = Field(pattern="^(succeeded|aborted|canceled)$")
+    """A canceled drive says nothing about the release, so it does not count."""
     failed_step: str | None = Field(default=None, max_length=100)
 
 
@@ -43,6 +45,12 @@ def router(pool: ConnectionPool[Connection[DictRow]], reader: Any, manager: Any,
     def start(new: NewRollout) -> Row:
         if new.gate.get("decision") != Decision.PASS:
             raise HTTPException(422, "The gate did not let this release pass.")
+        if new.gate.get("fixed_runs") is not None:
+            raise HTTPException(
+                422, "This report is a measurement with a fixed number of drives, not a gate."
+            )
+        if new.gate.get("settings_sha256") != hashlib.sha256(new.settings.encode()).hexdigest():
+            raise HTTPException(422, "The gate tested other settings.")
         if new.stages != sorted(set(new.stages)) or new.stages[-1:] != [100]:
             raise HTTPException(422, "The stages must grow, and the last one must be 100.")
         with pool.connection() as connection:
@@ -110,6 +118,7 @@ def router(pool: ConnectionPool[Connection[DictRow]], reader: Any, manager: Any,
             ).fetchone()
             counts = (
                 rollout is not None
+                and drive.result != "canceled"
                 and drive.release == rollout["release"]
                 and name in reached(rollout["robots"], rollout["stages"][rollout["stage"]])
             )
