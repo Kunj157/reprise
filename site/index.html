@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reprise: robot failures become release tests</title>
+<meta name="description" content="Reprise rebuilds a failed robot drive in simulation from its recording alone, and keeps it as a test that blocks bad releases.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>Reprise</a>
+  <nav>
+    <a href="#method">Method</a>
+    <a href="#proof">Proof</a>
+    <a href="#gate">Gate</a>
+    <a class="button small" href="https://github.com/Kunj157/reprise">Code on GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>A robot fails once. Its recording becomes the test for every later release</h1>
+    <p>Reprise rebuilds the drive in simulation from the recording alone and checks that the robot fails there in the same way.</p>
+  </section>
+
+  <section class="replay" aria-label="Replay of a drive and its rebuild">
+    <div class="controls">
+      <div class="cases" role="group" aria-label="Case">
+        <button data-case="closed" aria-pressed="true">Door closed</button>
+        <button data-case="narrow" aria-pressed="false">Gap 0.45 m</button>
+        <button data-case="wide" aria-pressed="false">Gap 0.65 m</button>
+        <button data-case="clear" aria-pressed="false">No box</button>
+      </div>
+      <p id="story"></p>
+    </div>
+    <div class="twins">
+      <figure>
+        <figcaption><span>Original drive</span><span class="end" id="end-original"></span></figcaption>
+        <canvas id="original" role="img" aria-label="Floor plan of the original drive"></canvas>
+      </figure>
+      <figure>
+        <figcaption><span>Rebuilt from recording</span><span class="end" id="end-rebuilt"></span></figcaption>
+        <canvas id="rebuilt" role="img" aria-label="Floor plan of the rebuilt drive"></canvas>
+      </figure>
+    </div>
+    <div class="player">
+      <button id="play" class="button" aria-label="Pause"></button>
+      <input id="time" type="range" min="0" max="100" step="0.05" value="0" aria-label="Time of the drive">
+      <output id="clock"></output>
+    </div>
+    <ul class="legend">
+      <li><i class="k-wall"></i>Wall</li>
+      <li><i class="k-scan"></i>Laser points of the robot</li>
+      <li><i class="k-box"></i>Box that is not on the map</li>
+      <li><i class="k-fail"></i>First failed path search</li>
+    </ul>
+  </section>
+
+  <section id="method" class="split">
+    <h2>What the rebuild is allowed to see</h2>
+    <div>
+      <p>The rebuild runs in a container without a network. It gets the laser scans, the movement of the robot, its map, its goal and its settings. It never gets the original world.</p>
+      <ol class="steps">
+        <li><h3>Walls from the map</h3><p>The robot drew this map itself. Its walls have holes, so the edge of the free floor also becomes a wall.</p></li>
+        <li><h3>Boxes from laser points</h3><p>Each scan is fitted to the walls first. Points that remain on free floor belong to something that the map does not show.</p></li>
+        <li><h3>The moment it appeared</h3><p>The box comes back when the robot reaches the place where it first saw the box.</p></li>
+        <li><h3>The same end</h3><p>Two failures are the same only if the result, the first failed step and the place match, within 0.5 m.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="proof" class="split">
+    <h2>Forty drives against limits that were fixed before</h2>
+    <div>
+      <p>Each case has ten original drives, and each drive has its own blind rebuild. The box stands in places that were not used during development.</p>
+      <div class="scroll"><table id="proof-table"><thead><tr><th>Check</th><th>Result</th><th>Limit</th></tr></thead><tbody></tbody></table></div>
+      <p class="note" id="proof-note"></p>
+    </div>
+  </section>
+
+  <section id="gate" class="split">
+    <h2>A release with the old fault does not get out</h2>
+    <div id="gate-text"></div>
+  </section>
+
+  <section class="split">
+    <h2>What this does not show yet</h2>
+    <div>
+      <p>All robots here are simulated, so this is no proof for a real robot. There is one kind of failure, one robot model and one floor plan. The laser scanner sees the box. An obstacle below the scanner, a moving person or a robot that loses its position needs more work.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Apache 2.0</span>
+  <a href="https://github.com/Kunj157/reprise/blob/dev/docs/first-proof.md">Plan and limits of the proof</a>
+  <a href="https://github.com/Kunj157">Kunj157</a>
+</footer>
+<script type="module" src="replay.js"></script>
+</body>
+</html>
