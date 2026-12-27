@@ -80,6 +80,10 @@ The server names the kind of each failure and puts similar ones into one group: 
 
 GitHub checks the rules with [17 recordings](https://github.com/Kunj157/reprise/releases/tag/recordings-1) of simulated drives with a known cause. After a change of the rules, `reprise-server triage` sorts all stored recordings again.
 
+The web app at `http://127.0.0.1:8451/app/` shows the groups, their drives, and a 3D replay of a recording beside its rebuilt drive. It asks for the read token. [The public page has a stored copy](https://kunj157.github.io/reprise/app/) with simulated drives.
+
+To send a rebuilt drive, write the ID of the original recording into a file `rebuild_of` in the folder of the rebuilt recording. The ID is in `upload.json`. `reprise view RECORDING FILE.rrd --rebuilt RECORDING` writes the same replay for the [Rerun viewer](https://rerun.io) without a server.
+
 The server speaks plain HTTP. Put a proxy with TLS in front of it before robots use it over an open network.
 
 ## Try it
@@ -108,6 +112,7 @@ To record the faulty release and cut the failure to a scenario again, run `exper
 - `src/reprise`: the Python code. It reads recordings without ROS.
 - `docker`, `sim`: the image with ROS 2 Jazzy, Nav2 and Gazebo Harmonic, and the scripts for one drive. `sim/image.txt` names the exact image of all results.
 - `src/reprise/server`, `deploy`: the server and the files that start it. `deploy/test.sh` tests it with a real database and a real storage.
+- `web`: the web app in React and TypeScript with the Rerun viewer. `scripts/demo.sh` tests it in a browser with a real server.
 - `uploader`: the program that sends recordings from the robot to the server.
 - `recorder`: the ROS 2 node for the robot, and its tests that run without ROS.
 - `experiments/blocked_door`: the forty pairs of the proof, their positions and the report.
