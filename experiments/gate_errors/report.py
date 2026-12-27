@@ -1,6 +1,7 @@
 """How often does the gate decide wrong? report.py RELEASES.json FOLDER
 
-FOLDER has one file NUMBER.json for each release, with the end of each drive in its order.
+FOLDER has the files NUMBER-1.json, NUMBER-2.json and NUMBER-3.json for each release, with the end of each
+drive in its order.
 
 The drives of a release form three blocks. The gate sees one block and decides. The other two blocks say what
 the release really is. Each block takes its turn, so each release gives three decisions.
@@ -101,12 +102,21 @@ def report(releases: list[dict[str, float]], ends: dict[int, list[bool]]) -> tup
     return "\n".join(lines) + "\n", passed
 
 
+def read(folder: Path, release: int) -> list[bool]:
+    """Return if each drive reached the goal, or nothing if a block is missing or not complete."""
+    goals = []
+    for block in range(1, BLOCKS + 1):
+        file = folder / f"{release}-{block}.json"
+        drives = json.loads(file.read_text()) if file.exists() else []
+        if len(drives) != BLOCK:
+            return []
+        goals += [drive["result"] == "succeeded" for drive in drives]
+    return goals
+
+
 def main() -> int:
     releases = json.loads(Path(sys.argv[1]).read_text())
-    ends = {
-        int(file.stem): [end["result"] == "succeeded" for end in json.loads(file.read_text())]
-        for file in Path(sys.argv[2]).glob("*.json")
-    }
+    ends = {int(release["release"]): read(Path(sys.argv[2]), int(release["release"])) for release in releases}
     text, passed = report(releases, ends)
     print(text)
     return 0 if passed else 1
