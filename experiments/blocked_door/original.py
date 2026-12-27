@@ -19,7 +19,6 @@ THICK = 0.15
 
 START = Pose(0.0, 0.0)
 GOAL = Pose(6.0, 0.0)
-APPEARS_AT = Pose(0.8, 0.1)
 
 # Metres that stay free in the door.
 GAPS = {"closed": 0.0, "narrow": 0.45, "wide": 0.65}
@@ -55,8 +54,8 @@ def box(gap: float, side: str, shift: float) -> Box:
     return _between(middle - 0.15, low, middle + 0.15, high)
 
 
-def drive(case: str, side: str = "south", shift: float = 0.0) -> Drive:
-    obstacles = [] if case == "clear" else [Obstacle(box(GAPS[case], side, shift), APPEARS_AT)]
+def drive(case: str, side: str, shift: float, appears_at: float) -> Drive:
+    obstacles = [] if case == "clear" else [Obstacle(box(GAPS[case], side, shift), Pose(appears_at, 0.0))]
     return Drive(walls(), START, GOAL, obstacles)
 
 
@@ -66,8 +65,9 @@ def main() -> None:
     parser.add_argument("folder", type=Path)
     parser.add_argument("--side", choices=("south", "north"), default="south")
     parser.add_argument("--shift", type=float, default=0.0, help="metres along the way through the door")
+    parser.add_argument("--appears-at", type=float, default=0.8, help="x of the robot when the box appears")
     arguments = parser.parse_args()
-    original = drive(arguments.case, arguments.side, arguments.shift)
+    original = drive(arguments.case, arguments.side, arguments.shift, arguments.appears_at)
     write(original, arguments.folder)
     (arguments.folder / "truth.json").write_text(json.dumps(asdict(original), indent=2))
     for name in ("map.yaml", "map.pgm", "nav2.yaml"):
