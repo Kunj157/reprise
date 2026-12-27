@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- The first proof on GitHub: forty original drives, their rebuilds, and a report that checks the limits of the plan.
 - `reprise rebuild` makes a simulation from a recording alone: walls from the map, and boxes from laser points on free floor.
 - A simulated world with two rooms and a door. A box can appear in the door when the robot comes near. The robot drew the map itself.
 - `reprise end` says how a recorded drive ended: the result, the first step that failed and the place of the robot.
