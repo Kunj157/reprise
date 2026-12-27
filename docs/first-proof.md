@@ -96,7 +96,7 @@ Each one goes into `dev`.
 4. `feature/rebuild`: make the world and the scenario from the recording. Unit tests cover the walls, the box and a drive without a box.
 5. `feature/proof`: all runs, the limits and the report.
 
-The runs go in parallel jobs on GitHub. A laptop runs one or two at a time. Each run has a Docker network of its own, because ROS 2 and Gazebo find each other between containers and then mix their data.
+The runs go in parallel jobs on GitHub. A laptop runs one or two at a time. Each run has a Docker network of its own, because ROS 2 programs find each other between containers and then mix their data.
 
 ## Checked and open
 

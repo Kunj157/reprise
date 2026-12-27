@@ -2,8 +2,8 @@
 # Run one scenario in a new container with a network of its own.
 # Usage: run.sh IMAGE SCENARIO NEW_OUTPUT_FOLDER   (paths inside this repository)
 #
-# ROS 2 and Gazebo find other programs through the network. On a shared network, two runs
-# see each other's robots and mix their data. Without any network, Gazebo does not start everywhere.
+# ROS 2 finds other programs through the network. On a shared network, two runs see each other's
+# robots and mix their data.
 set -euo pipefail
 
 image=$1

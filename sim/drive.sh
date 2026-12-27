@@ -14,6 +14,10 @@ set +u
 source /opt/ros/jazzy/setup.bash
 set -u
 
+# Gazebo names its message group after the user. A user number without a name gives each program its own
+# group, and then the programs do not find each other.
+export GZ_PARTITION=reprise
+
 (gz topic -e -t /stats > "$out/stats.txt" 2>/dev/null || true) &
 stats=$!
 
