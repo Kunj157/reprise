@@ -66,13 +66,16 @@ def main() -> None:
     parser.add_argument("--side", choices=("south", "north"), default="south")
     parser.add_argument("--shift", type=float, default=0.0, help="metres along the way through the door")
     parser.add_argument("--appears-at", type=float, default=0.8, help="x of the robot when the box appears")
+    parser.add_argument(
+        "--settings", type=Path, default=HERE / "nav2.yaml", help="Nav2 settings of the robot"
+    )
     arguments = parser.parse_args()
     original = drive(arguments.case, arguments.side, arguments.shift, arguments.appears_at)
     write(original, arguments.folder)
     (arguments.folder / "truth.json").write_text(json.dumps(asdict(original), indent=2))
-    for name in ("map.yaml", "map.pgm", "nav2.yaml"):
-        if (HERE / name).exists():
-            shutil.copy(HERE / name, arguments.folder / name)
+    for name in ("map.yaml", "map.pgm"):
+        shutil.copy(HERE / name, arguments.folder / name)
+    shutil.copy(arguments.settings, arguments.folder / "nav2.yaml")
 
 
 if __name__ == "__main__":
