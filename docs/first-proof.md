@@ -91,7 +91,7 @@ Ten runs show a clear difference, not an exact rate. The report gives every run,
 4. Ignore points close to a wall, points farther than 4 m, and cells that fewer than 5 scans hit.
 5. Group the other points. Fit a rectangle to each group. The hidden depth gets a fixed value of 0.3 m.
 6. If a box ends just before a wall, continue it to the wall. Step 4 removed its points there.
-7. Find where the robot was when the scan first showed the box. The box appears when the robot comes near this place, not at a fixed time.
+7. Find where the robot was when the scan first showed the box. The box appears when the robot comes near this place, not at a fixed time. The simulator needs 0.4 s until the scanner sees a new box, so the rebuild starts it that much earlier.
 8. Write the world and the scenario file.
 
 ## Tools
@@ -198,6 +198,16 @@ All 10 rebuilt closed drives ended with a failed path search. In pairs 2, 4 and 
 | clear | 10 | succeeded | succeeded | 0 |  |  |  |
 
 </details>
+
+### Change 1 of 2: the moment when the box appears
+
+The recordings of run 1 showed a fault in step 7 of the rebuild. The scenario starts the box when the robot is within 0.3 m of a place. The rebuild used the place of the first sighting, so it always started the box 0.3 m early. The time that the simulator needs to add the box, 0.4 s, hid only a part of this.
+
+- In run 1 the rebuilt box was visible too early in all 10 closed pairs, by 0.12 to 0.28 s.
+- Now the rebuild starts the box 0.4 s before the first sighting. This time is the median of 84 drives, 42 originals and their rebuilds, with a spread of 0.08 s.
+- Computed for the 30 recorded drives with a box, the new start makes the box visible within 0.05 s of the right moment.
+
+The positions of run 1 helped to find this fault, so they are development data now. Run 2 uses ten new positions from `draw_positions.py` with the seed 2, in the same ranges. They were drawn before any drive with the new trigger had ended. The limits did not change.
 
 ## Not part of this proof
 
