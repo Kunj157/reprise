@@ -247,7 +247,7 @@ This was written before run 2 started. The limits stay as they are for run 2. Ru
 
 What these numbers do not hide:
 
-- In 7 of the 20 closed and narrow pairs that count as the same, the places are 0.3 to 0.5 m apart. That is one path search of Nav2. The limit of 0.5 m allows it only just.
+- In 6 of the 18 closed and narrow pairs that count as the same, the places are 0.3 to 0.5 m apart. That is one path search of Nav2. The limit of 0.5 m allows it only just.
 - In 2 of 10 wide pairs, the rebuilt drive reached the goal after one failed step on the way. Their original drives had no failed step.
 - The spread of the simulator is as large as described above. A third run could miss a limit by chance.
 
