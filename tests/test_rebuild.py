@@ -60,15 +60,21 @@ def room_map() -> Grid:
     return Grid(cells, RESOLUTION, -2.0, -2.5)
 
 
-def drive_past(box: Box | None, appears_at: float = 0.6, seed: int = 1) -> Recording:
-    """Drive from x = 0 to x = 2 with a small error of the scanner and of the known position."""
+def drive_past(
+    box: Box | None, appears_at: float = 0.6, seed: int = 1, until: float = 2.0, lane: float = 0.0
+) -> Recording:
+    """Drive from x = 0 towards the door, and change to the lane before it.
+
+    There is a small error of the scanner and of the known position.
+    """
     noise = np.random.default_rng(seed)
     recording = Recording(grid=room_map(), goal=Pose(6.0, 0.0), goal_time=0.0, robot_in_odom=Track())
     recording.odom_in_map.add(0.0, Pose(0.0, 0.0))
     recording.scanner_on_robot = Pose(-0.064, 0.0)
-    for step in range(41):
+    for step in range(round(until / 0.05) + 1):
         time = step * 0.2
-        robot = Pose(step * 0.05, 0.1 * math.sin(step / 8), 0.1 * math.cos(step / 8))
+        aside = lane * min(step / 40, 1.0)
+        robot = Pose(step * 0.05, aside + 0.1 * math.sin(step / 8), 0.1 * math.cos(step / 8))
         there = [box] if box and robot.x >= appears_at else []
         ranges = laser(robot.then(recording.scanner_on_robot), ROOMS + there)
         ranges = ranges + noise.normal(0, 0.01, len(ranges))
@@ -94,6 +100,18 @@ def test_finds_the_box_in_the_door(low: float, high: float, shift: float) -> Non
     assert max(corner.y for corner in corners) == pytest.approx(high, abs=0.06)
     assert obstacle.appears_at is not None
     assert obstacle.appears_at.x == pytest.approx(0.6, abs=0.1)
+
+
+@pytest.mark.parametrize(
+    ("low", "high", "lane"), [(-0.4, 0.15, 0.475), (0.25, 0.8, -0.075)], ids=["south", "north"]
+)
+def test_finds_the_whole_box_after_the_robot_passed_it(low: float, high: float, lane: float) -> None:
+    [obstacle] = rebuild(drive_past(block(2.925, low, 3.225, high), until=5.0, lane=lane)).obstacles
+    box = obstacle.box
+    corners = [box.pose.then(Pose(x * box.length / 2, y * box.width / 2)) for x in (-1, 1) for y in (-1, 1)]
+    assert min(corner.x for corner in corners) == pytest.approx(2.925, abs=0.05)
+    assert min(corner.y for corner in corners) == pytest.approx(low, abs=0.06)
+    assert max(corner.y for corner in corners) == pytest.approx(high, abs=0.06)
 
 
 def test_finds_a_turned_box() -> None:
