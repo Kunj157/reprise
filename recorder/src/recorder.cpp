@@ -118,7 +118,9 @@ private:
         subscribe(name);
       } catch (const std::exception & error) {
         // For example, the package of the message type is not installed. The other topics still count.
-        RCLCPP_ERROR_ONCE(get_logger(), "Cannot record %s: %s", name.c_str(), error.what());
+        if (failed_.insert(name).second) {
+          RCLCPP_ERROR(get_logger(), "Cannot record %s: %s", name.c_str(), error.what());
+        }
       }
     }
   }
@@ -279,6 +281,7 @@ private:
   Window<Data> window_;
   GoalFollower goals_;
   std::map<std::string, Topic> subscribed_;
+  std::set<std::string> failed_;
   rclcpp::Time clock_{0, 0, RCL_ROS_TIME};
   rclcpp::Time start_{0, 0, RCL_ROS_TIME};
   std::optional<geometry_msgs::msg::PoseStamped> path_end_;

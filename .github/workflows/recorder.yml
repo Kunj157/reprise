@@ -42,3 +42,17 @@ jobs:
             runs/recorder-failures
             runs/recorder-build/*.txt
           retention-days: 14
+
+  rare:
+    name: Rare cases
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the recorder and play a robot
+        run: >
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/reprise" "$(cat sim/image.txt)" bash -c
+          "source /opt/ros/jazzy/setup.bash &&
+          colcon --log-base runs/log build --base-paths recorder --build-base runs/build --install-base runs/install &&
+          source runs/install/setup.bash &&
+          python3 experiments/recorder/node_test.py runs/rare runs/install"
