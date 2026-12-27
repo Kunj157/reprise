@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 export REPRISE_DATABASE_PASSWORD=demo REPRISE_STORE_KEY=demo REPRISE_STORE_SECRET=demo REPRISE_READ_TOKEN=demo
 export REPRISE_DATABASE_PORT=5471 REPRISE_STORE_PORT=8471 REPRISE_SERVER_PORT=8472
 export REPRISE_STORE_PUBLIC=http://127.0.0.1:8471
-compose=(docker compose -p reprise-demo -f deploy/compose.yaml)
+compose=(docker compose -p reprise-demo -f "$PWD/deploy/compose.yaml")
 copy=
 end() {
   result=$?
