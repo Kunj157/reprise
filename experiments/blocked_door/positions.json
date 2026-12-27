@@ -1,0 +1,12 @@
+[
+  {"run": 1, "side": "north", "shift": -0.07, "appears_at": 0.6},
+  {"run": 2, "side": "south", "shift": -0.06, "appears_at": 0.7},
+  {"run": 3, "side": "north", "shift": -0.04, "appears_at": 0.9},
+  {"run": 4, "side": "south", "shift": -0.03, "appears_at": 1.0},
+  {"run": 5, "side": "north", "shift": -0.02, "appears_at": 1.1},
+  {"run": 6, "side": "south", "shift": 0.02, "appears_at": 0.6},
+  {"run": 7, "side": "north", "shift": 0.03, "appears_at": 0.7},
+  {"run": 8, "side": "south", "shift": 0.05, "appears_at": 0.9},
+  {"run": 9, "side": "north", "shift": 0.06, "appears_at": 1.0},
+  {"run": 10, "side": "south", "shift": 0.07, "appears_at": 1.1}
+]
