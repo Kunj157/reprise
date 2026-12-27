@@ -24,6 +24,7 @@
     <a href="#method">Method</a>
     <a href="#proof">Proof</a>
     <a href="#gate">Gate</a>
+    <a href="app/">Web app</a>
     <a class="button small" href="https://github.com/Kunj157/reprise">Code on GitHub</a>
   </nav>
 </header>
@@ -128,6 +129,7 @@
       <p>Each case has ten original drives, and each drive has its own blind rebuild. The box stands in places that were not used during development.</p>
       <div class="scroll"><table id="proof-table"><thead></thead><tbody></tbody></table></div>
       <p class="note">Run 1 missed a limit. Its recordings showed that the rebuild added the box too early. That was repaired, and run 2 used new positions. The numbers do not prove that the repair made the difference. The replay above is pair 1 of each case in run 2.</p>
+      <p class="note">Fifty more pairs tested late laser scans and jumps of the localization. The rebuild found each fault with the correct kind and size. <a href="https://github.com/Kunj157/reprise/blob/dev/docs/sensor-faults.md">Plan and results</a></p>
       <p class="note">The simulator varies too. An original drive with a closed door agrees with its own repeat 23 of 30 times, so a rebuild cannot be expected to do better.</p>
     </div>
   </section>
@@ -135,6 +137,15 @@
   <section id="gate" class="split">
     <h2>A release with the old fault does not get out</h2>
     <div id="gate-text"></div>
+  </section>
+
+  <section id="app" class="split">
+    <h2>The server sorts the failures of all robots</h2>
+    <div>
+      <p>The robots send their recordings. Rules name the kind of each failure, and similar ones form one group. The web app shows each recording beside its rebuilt drive.</p>
+      <a class="shot" href="app/"><img src="media/app.jpg" width="1440" height="900" loading="lazy" alt="The web app: groups of failures on the left, a recorded and a rebuilt drive in 3D on the right"></a>
+      <p class="note"><a href="app/">Open the web app</a> with a stored copy of the data. One simulated robot made all drives. The robot names and the releases in it are invented.</p>
+    </div>
   </section>
 
   <section class="split">
