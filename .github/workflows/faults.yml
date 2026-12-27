@@ -2,9 +2,6 @@ name: Sensor faults
 
 # The drives of docs/sensor-faults.md. The label "faults" on a pull request starts them.
 on:
-  push:
-    branches: [feature/faults]
-    paths: [experiments/sensor_faults/cases.json]
   pull_request:
     branches: [dev]
     types: [labeled]
@@ -86,12 +83,14 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: small-${{ matrix.case }}
-          path: runs/small
+          path: |
+            runs/small
+            runs/minimize
           retention-days: 30
 
   report:
     name: Fault report
-    needs: [cases, pair]
+    needs: [cases, pair, minimize]
     if: ${{ !cancelled() && needs.cases.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
@@ -105,3 +104,6 @@ jobs:
         run: >
           python3 experiments/sensor_faults/report.py runs/faults ${{ needs.cases.outputs.runs }}
           | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The minimizer kept each failure
+        if: ${{ !cancelled() }}
+        run: '[ "${{ needs.minimize.result }}" = success ]'
