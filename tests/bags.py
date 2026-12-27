@@ -92,6 +92,10 @@ def write(path: Path, messages: Iterable[tuple[float, tuple[str, dict[str, Any]]
         schemas = {topic: writer.register_msgdef(*schema) for topic, schema in SCHEMAS.items()}
         for time, (topic, content) in messages:
             nanoseconds = int(time * 1e9)
+            stamp = {"sec": nanoseconds // 10**9, "nanosec": nanoseconds % 10**9}
+            for part in (content, *content.get("transforms", ())):
+                if "header" in part:
+                    part["header"]["stamp"] = stamp
             writer.write_message(topic, schemas[topic], content, nanoseconds, nanoseconds)
         writer.finish()
     return path

@@ -70,6 +70,15 @@ All of these must match:
 | Position error of the visible face of the box | at most 0.10 m |
 | Error of its visible width | at most 0.10 m |
 
+How the runs count:
+
+- A run that is missing or that has a simulation error is a bad run.
+- If the original drive does not end as expected, its rebuilt drive counts as bad too.
+- In the clear case, the rebuild must find no box.
+- If the rebuild finds no box or more than one box in the other cases, both size checks fail.
+
+The positions of the box in the final test are in [positions.json](../experiments/blocked_door/positions.json). `report.py` in the same folder applies the limits.
+
 Ten runs show a clear difference, not an exact rate. The report gives every run, also the bad ones.
 
 **Stop rule:** if the rebuilt runs miss their limits after two changes to the method, the work stops. The report then says why, and the project gets a new direction.
@@ -77,13 +86,13 @@ Ten runs show a clear difference, not an exact rate. The report gives every run,
 ## Method of the rebuild
 
 1. Read the map, the start position, the goal and the Nav2 parameters from the recording.
-2. Make walls from the occupied cells of the map.
-3. Move each laser scan into the map frame. Ignore points close to a wall, because a small position error moves wall points onto free cells.
-4. Group the other points. A group that stays in one place becomes a box with the measured face and width. The hidden depth gets a fixed value.
-5. Find where the robot was when the scan first showed the box. The box appears when the robot reaches this place, not at a fixed time.
-6. Write the world and the scenario file.
-
-Step 3 can cut off the edges of a box that touches the door frame. The tests must check that a closed door stays closed.
+2. Make walls from the occupied cells of the map. A real map has holes in its walls, so each cell at the edge of the free floor becomes a wall too.
+3. Move each laser scan a little, so that its points lie on the walls of the map. The position that the robot knew during the drive can be wrong by some centimetres and degrees. Leave out scans from fast turns.
+4. Ignore points close to a wall, points farther than 4 m, and cells that fewer than 5 scans hit.
+5. Group the other points. Fit a rectangle to each group. The hidden depth gets a fixed value of 0.3 m.
+6. If a box ends just before a wall, continue it to the wall. Step 4 removed its points there.
+7. Find where the robot was when the scan first showed the box. The box appears when the robot comes near this place, not at a fixed time.
+8. Write the world and the scenario file.
 
 ## Tools
 
@@ -98,7 +107,7 @@ Step 3 can cut off the edges of a box that touches the door frame. The tests mus
 
 The Reprise node is necessary because rosbag2 in Jazzy cannot record actions, and the runner drops the result of a failed goal.
 
-A dry run of the package installation on 2026-12-27 gave 2.9 GB on top of the 1.3 GB base image `ros:jazzy-ros-base`. The built image needs 5.1 GB of disk. The ROS package server keeps only the newest versions. So a separate workflow pushes the built image to the GitHub registry, and all runs use its digest.
+A dry run of the package installation on 2026-12-27 gave 2.9 GB on top of the 1.3 GB base image `ros:jazzy-ros-base`. The built image needs 5.1 GB of disk. The ROS package server keeps only the newest versions. So a separate workflow pushes the built image to the GitHub registry. All runs use the digest in `sim/image.txt`, and each result names the image.
 
 ## Pull requests
 
@@ -116,7 +125,9 @@ The runs go in parallel jobs on GitHub. A laptop runs one or two at a time. Each
 
 - Checked: Gazebo Harmonic gives correct laser ranges without a graphics card. A face at 1.75 m read 1.750 m, with one sensor and one box.
 - Checked: a laptop with 8 processor cores can simulate the full robot with its depth camera. One drive took 37 seconds, at 0.9 of real time, and at about 1.0 after the start. The memory peak was 1.0 GB with the file cache. Two drives at the same time ran at 0.87 and 0.88.
-- Open: the same measurement on a GitHub runner.
+- Checked: a GitHub runner simulates the same drive in 67 to 77 seconds, at 0.99 of real time.
+- Changed: the robot has no depth camera now. The recording does not use it, and it made the simulation slow.
+- Changed: Nav2 waits 500 ms for an answer inside its own process. With the default of 20 ms, a busy computer gave up a goal in a free way.
 - Open: Nav2 and Gazebo do not give the same drive twice. The ten runs of each set show how large this effect is.
 
 ## Not part of this proof
