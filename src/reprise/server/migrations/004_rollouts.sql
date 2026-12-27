@@ -1,3 +1,6 @@
+-- False for a computer that only sends recordings, for example rebuilt drives.
+ALTER TABLE robots ADD COLUMN takes_releases boolean NOT NULL DEFAULT true;
+
 CREATE TABLE releases (
     name text PRIMARY KEY,
     settings text NOT NULL,

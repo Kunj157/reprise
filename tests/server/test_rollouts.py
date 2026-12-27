@@ -110,3 +110,16 @@ def test_a_person_can_stop_a_rollout(fleet: TestClient) -> None:
     assert {wanted(fleet, robot) for robot in ROBOTS} == {"2.0"}
     # The name of a release always means the same settings.
     assert begin(fleet, "2.1", settings="# other").status_code == 409
+
+
+def test_a_rollout_does_not_wait_for_a_computer_without_releases(
+    fleet: TestClient, settings: Settings
+) -> None:
+    with psycopg.connect(settings.database) as connection:
+        connection.execute(
+            "INSERT INTO robots (name, token_hash, takes_releases) VALUES ('simulator', %s, false)",
+            (hash_of("simulator"),),
+        )
+    begin(fleet, "2.0")
+    assert set(rounds(fleet, "2.0")) == {1, 2, 8}
+    assert newest(fleet)["state"] == "done"

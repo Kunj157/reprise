@@ -46,9 +46,12 @@ def router(pool: ConnectionPool[Connection[DictRow]], reader: Any, manager: Any,
         if new.stages != sorted(set(new.stages)) or new.stages[-1:] != [100]:
             raise HTTPException(422, "The stages must grow, and the last one must be 100.")
         with pool.connection() as connection:
-            names = [row["name"] for row in connection.execute("SELECT name FROM robots").fetchall()]
+            names = [
+                row["name"]
+                for row in connection.execute("SELECT name FROM robots WHERE takes_releases").fetchall()
+            ]
             if not names:
-                raise HTTPException(409, "The server knows no robot.")
+                raise HTTPException(409, "The server knows no robot that takes releases.")
             known = connection.execute(
                 """INSERT INTO releases (name, settings) VALUES (%s, %s)
                 ON CONFLICT (name) DO UPDATE SET name = excluded.name RETURNING settings""",

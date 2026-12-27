@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { type Group, type Recording, STORED, WrongToken, groups, recordings, token } from "./data";
+import { type Group, type Recording, STORED, WrongToken, groups, recordings, rollouts, token } from "./data";
 import { Drives } from "./Drives";
 import { Drive } from "./Drive";
+import { Rollouts } from "./Rollouts";
 import { kindName, place, plural } from "./text";
 import { useLoaded, useRoute } from "./use";
 
@@ -53,8 +54,8 @@ function Entrance({ wrong, enter }: { wrong: boolean; enter: (value: string) => 
 function Workspace({ refuse }: { refuse: () => void }) {
   const [section, id] = useRoute();
   const all = useLoaded("all", async (signal) => {
-    const [found, drives] = await Promise.all([groups(signal), recordings(signal)]);
-    return { groups: found, drives };
+    const [found, drives, releases] = await Promise.all([groups(signal), recordings(signal), rollouts(signal)]);
+    return { groups: found, drives, releases };
   });
   const refused = all.state === "failed" && all.error instanceof WrongToken;
   useEffect(() => {
@@ -74,7 +75,8 @@ function Workspace({ refuse }: { refuse: () => void }) {
     );
   }
 
-  const { groups: found, drives } = all.value;
+  const { groups: found, drives, releases } = all.value;
+  const rolling = section === "rollouts";
   const drive = section === "drives" ? drives.find((one) => one.id === id) : undefined;
   const group =
     section === "groups"
@@ -84,7 +86,7 @@ function Workspace({ refuse }: { refuse: () => void }) {
         : section
           ? undefined
           : found[0];
-  const everything = !group;
+  const everything = !group && !rolling;
   const listed = group ? drives.filter((one) => one.group_id === group.id) : drives;
   const shown = drive ?? listed[0];
 
@@ -110,6 +112,12 @@ function Workspace({ refuse }: { refuse: () => void }) {
             <span>All drives</span>
             <span className="number">{drives.length}</span>
           </a>
+          {releases.length > 0 && (
+            <a href="#/rollouts" aria-current={rolling ? "page" : undefined}>
+              <span>Rollouts</span>
+              <span className="number">{releases.length}</span>
+            </a>
+          )}
         </nav>
         {STORED && (
           <p className="note">
@@ -119,9 +127,15 @@ function Workspace({ refuse }: { refuse: () => void }) {
         )}
       </aside>
       <main>
-        <Heading group={group} drives={listed} />
-        {shown ? <Drive key={shown.id} id={shown.id} refuse={refuse} /> : <Empty />}
-        {listed.length > 0 && <Drives drives={listed} shown={shown} kinds={everything} />}
+        {rolling ? (
+          <Rollouts rollouts={releases} />
+        ) : (
+          <>
+            <Heading group={group} drives={listed} />
+            {shown ? <Drive key={shown.id} id={shown.id} refuse={refuse} /> : <Empty />}
+            {listed.length > 0 && <Drives drives={listed} shown={shown} kinds={everything} />}
+          </>
+        )}
       </main>
     </div>
   );

@@ -2,9 +2,10 @@
 
 demo.py SERVER DRIVES ANSWERS
 
-DRIVES has one folder for each drive, NAME/original.mcap and NAME/rebuilt.mcap, and nav2.yaml. The robots and
-the releases are invented, because one simulated robot made all drives. REPRISE_READ_TOKEN and REPRISE_ROBOTS
-(robot=token, with commas) come from the environment.
+DRIVES has one folder for each drive, NAME/original.mcap and NAME/rebuilt.mcap, nav2.yaml, and rollouts.json
+with the rollouts of experiments/fleet. The names of the robots and the releases are invented, because one
+simulated robot made all drives. REPRISE_READ_TOKEN, REPRISE_RELEASE_TOKEN and REPRISE_ROBOTS (robot=token, with commas)
+come from the environment.
 """
 
 import hashlib
@@ -12,6 +13,7 @@ import json
 import os
 import sys
 import urllib.request
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -53,10 +55,34 @@ def send(file: Path, name: str, robot: str, release: str, original: str | None =
     return str(upload["id"])
 
 
+def roll_out(rollout: dict[str, Any]) -> None:
+    """Report the drives of a real rollout again, in their order. The server must decide the same."""
+    settings = f"# Settings of {rollout['release']}\n"
+    new = {"release": rollout["release"], "settings": settings, "gate": {"decision": "pass"}}
+    begun = json.loads(ask("/rollouts", os.environ["REPRISE_RELEASE_TOKEN"], new))
+    for stage in rollout["stages"]:
+        for drive in stage["drives"]:
+            body = {"id": str(uuid.uuid4()), "release": rollout["release"]}
+            body |= {key: drive[key] for key in ("result", "failed_step")}
+            ask("/robot/drives", ROBOTS[drive["robot"]], body)
+    [now] = [
+        one
+        for one in json.loads(ask("/rollouts", os.environ["REPRISE_READ_TOKEN"]))
+        if one["id"] == begun["id"]
+    ]
+    for key in ("state", "stage", "previous", "reason"):
+        if now[key] != rollout[key]:
+            raise SystemExit(f"{rollout['release']}: {key} is {now[key]}, not {rollout[key]}")
+
+
 def main() -> None:
     reader = os.environ["REPRISE_READ_TOKEN"]
     ANSWERS.mkdir(parents=True)
-    robots = [name for name in ROBOTS if name != "simulator"]
+    # The newest rollout is the first one in the file.
+    for rollout in reversed(json.loads((DRIVES / "rollouts.json").read_text())):
+        roll_out(rollout)
+    (ANSWERS / "rollouts.json").write_bytes(ask("/rollouts", reader))
+    robots = [name for name in ROBOTS if name != "simulator"][:3]
     for number, folder in enumerate(sorted(path for path in DRIVES.iterdir() if path.is_dir())):
         robot, release = robots[number % len(robots)], RELEASES[number // 2 % 2]
         identity = send(folder / "original.mcap", folder.name, robot, release)
