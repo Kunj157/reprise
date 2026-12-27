@@ -51,3 +51,11 @@ jobs:
       - run: uv run ruff check .
       - run: uv run mypy
       - run: uv run pytest
+      - name: Triage of recordings with a known cause
+        env:
+          SUM: 729210e3d7fd3752e27e1d565b448746bf9eb80997cdc5b1719391aa56947c16
+        run: |
+          curl -fsSL "https://github.com/Kunj157/reprise/releases/download/recordings-1/recordings-1.tar" -o "$RUNNER_TEMP/set.tar"
+          echo "$SUM  $RUNNER_TEMP/set.tar" | sha256sum -c
+          tar -xf "$RUNNER_TEMP/set.tar" -C "$RUNNER_TEMP"
+          uv run python scripts/check_triage.py "$RUNNER_TEMP/recordings"

@@ -15,6 +15,7 @@ from reprise.rebuild import rebuild
 from reprise.recording import Recording, RecordingError, read
 from reprise.signature import DriveEnd, end_of
 from reprise.simulation import SimulationError, Simulator
+from reprise.triage import examine
 
 # 2 says that the command itself failed.
 EXIT_CODES = {Decision.PASS: 0, Decision.BLOCKED: 1, Decision.UNDECIDED: 3}
@@ -27,6 +28,10 @@ def main() -> int:
     end = commands.add_parser("end", help="say how a recorded drive ended")
     end.add_argument("recording", type=Path)
     end.set_defaults(run=_end)
+
+    why = commands.add_parser("triage", help="say what kind of failure a recording shows, and why")
+    why.add_argument("recording", type=Path)
+    why.set_defaults(run=_triage)
 
     build = commands.add_parser("rebuild", help="make a simulation from a recorded drive")
     build.add_argument("recording", type=Path, help="folder with the MCAP file and nav2.yaml")
@@ -65,6 +70,11 @@ def main() -> int:
 
 def _end(arguments: argparse.Namespace) -> int:
     print(json.dumps(asdict(end_of(read(arguments.recording))), indent=2))
+    return 0
+
+
+def _triage(arguments: argparse.Namespace) -> int:
+    print(json.dumps(asdict(examine(read(arguments.recording))), indent=2))
     return 0
 
 

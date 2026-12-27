@@ -6,7 +6,7 @@ from typing import Any
 import httpx
 import psycopg
 import pytest
-from bags import result, step, tf, transform, write
+from bags import empty_map, result, step, tf, transform, write
 from fastapi.testclient import TestClient
 
 from reprise.server.app import create_app
@@ -16,6 +16,7 @@ from reprise.server.settings import Settings
 ANNA = {"Authorization": "Bearer anna-token"}
 BERT = {"Authorization": "Bearer bert-token"}
 FAILED = [
+    (0.5, empty_map()),
     (1.0, tf(transform("map", "odom", 1.0, 0.0), transform("odom", "base_footprint", 2.0, 0.5))),
     (2.0, step("ComputePathToPose", "FAILURE")),
     (3.0, result("aborted")),
@@ -110,7 +111,7 @@ def test_a_bad_transfer_starts_again(client: TestClient, failure: bytes) -> None
     assert complete(client, upload).json()["state"] == "stored"
 
 
-@pytest.mark.parametrize("damage", ["cut", "changed", "simulator", "no result", "text"])
+@pytest.mark.parametrize("damage", ["cut", "changed", "simulator", "no result", "no map", "text"])
 def test_a_file_that_is_no_recording_is_refused(
     client: TestClient, failure: bytes, tmp_path: Path, damage: str, reader: dict[str, str]
 ) -> None:
@@ -119,7 +120,8 @@ def test_a_file_that_is_no_recording_is_refused(
         "cut": failure[:middle],
         "changed": failure[:middle] + bytes(40) + failure[middle + 40 :],
         "simulator": write(tmp_path / "1.mcap", [*FAILED, (3.5, ("/true_pose", {"data": "x"}))]).read_bytes(),
-        "no result": write(tmp_path / "2.mcap", FAILED[:2]).read_bytes(),
+        "no result": write(tmp_path / "2.mcap", FAILED[:3]).read_bytes(),
+        "no map": write(tmp_path / "3.mcap", FAILED[1:]).read_bytes(),
         "text": b"hello",
     }[damage]
     upload = announce(client, content).json()
@@ -188,6 +190,8 @@ def test_two_servers_can_start_together(settings: Settings) -> None:
             return migrate(connection)
 
     with ThreadPoolExecutor(4) as pool:
-        assert sum(map(len, pool.map(start, range(4)))) == 1
+        done = [name for names in pool.map(start, range(4)) for name in names]
+    assert done
+    assert len(done) == len(set(done))
     with TestClient(create_app(settings)) as client:
         assert client.get("/health").json() == {"state": "ok"}

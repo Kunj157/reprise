@@ -19,6 +19,7 @@ All robots in this project are simulated. A result here does not prove that the 
 | Command | What it does |
 |---|---|
 | `reprise end RECORDING` | Says how a drive ended: the result, the first step that failed and the place |
+| `reprise triage RECORDING` | Names the kind of a failure and the facts behind it |
 | `reprise rebuild RECORDING FOLDER` | Makes a world and a scenario from the recording alone |
 | `reprise minimize RECORDING SCENARIO --work FOLDER` | Cuts the rebuilt drive as long as the robot still fails in the same step |
 | `reprise gate SCENARIOS SETTINGS --work FOLDER` | Drives each stored scenario until the result is clear: the release passes, is blocked, or there is not enough evidence |
@@ -69,6 +70,17 @@ docker run -d --restart unless-stopped --network host -u "$(id -u):$(id -g)" -e 
 ```
 
 It writes the answer of the server to `upload.json` next to each recording. It does not delete recordings.
+
+The server names the kind of each failure and puts similar ones into one group: the same kind, the same failed step, the same map, and places at most 1 m apart. `GET /groups` lists them, the largest first.
+
+| Kind | Rule |
+|---|---|
+| Late sensor | The laser scans came at least 0.3 s later than usual, before the first failed step |
+| Localization jump | The position changed suddenly by 0.5 m or 0.5 rad, before the first failed step |
+| Blocked way | There was no path, and the scans show a box near the way that is not on the map |
+| Unknown | No rule explains the failure |
+
+GitHub checks the rules with [17 recordings](https://github.com/Kunj157/reprise/releases/tag/recordings-1) of simulated drives with a known cause. After a change of the rules, `reprise-server triage` sorts all stored recordings again.
 
 The server speaks plain HTTP. Put a proxy with TLS in front of it before robots use it over an open network.
 
