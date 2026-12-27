@@ -8,6 +8,8 @@ import random
 import sys
 from typing import Any
 
+NEAR = 0.3  # metres; the fault begins when the robot is this near to its place
+
 
 def main() -> None:
     draw = random.Random(int(sys.argv[1]))
@@ -18,19 +20,19 @@ def main() -> None:
     cases: list[dict[str, Any]] = []
     for run in range(1, int(sys.argv[2]) + 1):
         side = 1 if run % 2 else -1
+        starts = {case: between(0.8, 1.6) for case in ("late", "slow", "shift", "turn")}
+        # The robot then believes that it stands in the wall beside the door.
+        forward = round(between(2.75, 3.0) - (starts["shift"] - NEAR), 2)
         faults = {
             "late": {"kind": "late scan", "delay": between(1.0, 2.0)},
             "slow": {"kind": "late scan", "delay": between(0.4, 0.5)},
-            "shift": {
-                "kind": "jump",
-                "offset": {"x": between(1.5, 2.5), "y": side * between(1.2, 1.8), "yaw": 0.0},
-            },
+            "shift": {"kind": "jump", "offset": {"x": forward, "y": side * between(1.2, 1.8), "yaw": 0.0}},
             "turn": {"kind": "jump", "offset": {"x": 0.0, "y": 0.0, "yaw": side * between(1.2, 1.9)}},
-            "clear": None,
         }
         for case, fault in faults.items():
-            at = {"x": between(0.8, 1.6), "y": 0.0, "yaw": 0.0}
-            cases.append({"name": f"{case}-{run}", "faults": [fault | {"at": at}] if fault else []})
+            at = {"x": starts[case], "y": 0.0, "yaw": 0.0}
+            cases.append({"name": f"{case}-{run}", "faults": [fault | {"at": at}]})
+        cases.append({"name": f"clear-{run}", "faults": []})
     print("[\n" + ",\n".join(f"  {json.dumps(case)}" for case in cases) + "\n]")
 
 

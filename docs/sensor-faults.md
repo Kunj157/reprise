@@ -23,13 +23,15 @@ Each case has 10 runs with new values from `draw_cases.py`.
 |---|---|---|
 | Late | Scans 1.0 s to 2.0 s late | Both fail in the same way |
 | Slow | Scans 0.4 s to 0.5 s late | Both reach the goal |
-| Shift | Jump of 1.5 m to 2.5 m forward and 1.2 m to 1.8 m to one side | Both fail in the same way |
+| Shift | Jump into the wall beside the door, 1.2 m to 1.8 m to one side | Both fail in the same way |
 | Turn | Jump of 1.2 rad to 1.9 rad in place | Both fail in the same way |
 | Clear | None | No fault found, and both reach the goal |
 
 The world, the map and the goal are those of the first proof. The fault begins between x = 0.8 m and x = 1.6 m, before the door.
 
 The rules for an honest result and for the same failure are those of the [first proof](first-proof.md). There is one addition: Nav2 can also give up without a failed step, for example when it does not know its position any more. Then the place of the robot at the end counts.
+
+Trial runs on 2026-12-27 set these ranges. Smaller faults have no clear result: after a jump of 1.0 m to the side, the same drive failed one time and reached the goal another time. After a jump past the wall, the robot reports that it reached the goal, although it still stands in room A. The rebuild repeats this too, but a recording cannot show that the report is wrong.
 
 ## Limits
 
