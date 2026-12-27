@@ -146,7 +146,7 @@ new IntersectionObserver(([entry], watcher) => {
   watcher.disconnect();
   try { start(); } catch (error) {
     element("replay").classList.add("no-view");
-    element("story").textContent = "This browser cannot show 3D. The film shows the same drives.";
+    element("story").textContent = "This browser cannot show 3D. The film shows a similar drive.";
     console.warn(error);
   }
 }, { rootMargin: "400px" }).observe(element("replay"));
