@@ -58,6 +58,16 @@ docker compose -f deploy/compose.yaml exec server reprise-server add-robot anna 
 
 The server listens on `127.0.0.1:8451`, and `/docs` describes its interface. A robot announces a file with its SHA-256 sum and gets signed links for the parts that are missing. If the network breaks, it asks again and sends only the rest. The same file from the same robot is stored one time.
 
+`uploader` holds the program that does this on the robot. It is a C++ program without ROS and runs next to the recorder, so a network problem cannot disturb the recorder.
+
+```bash
+docker build -t reprise-uploader uploader
+docker run -d --restart unless-stopped --network host -u "$(id -u):$(id -g)" -e REPRISE_ROBOT_TOKEN -v "$PWD/recordings:/recordings" \
+  reprise-uploader /recordings --server http://127.0.0.1:8451 --release 1.2.0
+```
+
+It writes the answer of the server to `upload.json` next to each recording. It does not delete recordings.
+
 The server speaks plain HTTP. Put a proxy with TLS in front of it before robots use it over an open network.
 
 ## Try it
@@ -86,6 +96,7 @@ To record the faulty release and cut the failure to a scenario again, run `exper
 - `src/reprise`: the Python code. It reads recordings without ROS.
 - `docker`, `sim`: the image with ROS 2 Jazzy, Nav2 and Gazebo Harmonic, and the scripts for one drive. `sim/image.txt` names the exact image of all results.
 - `src/reprise/server`, `deploy`: the server and the files that start it. `deploy/test.sh` tests it with a real database and a real storage.
+- `uploader`: the program that sends recordings from the robot to the server.
 - `recorder`: the ROS 2 node for the robot, and its tests that run without ROS.
 - `experiments/blocked_door`: the forty pairs of the proof, their positions and the report.
 - `robot`: the settings of the release that the gate checks. `scenarios`: the stored failures.
