@@ -23,9 +23,9 @@ from bags import result, step, write
 
 write(Path(sys.argv[1]), [(2.0, step("ComputePathToPose", "FAILURE")), (3.0, result("aborted"))])
 PYTHON
-python3 deploy/smoke.py http://127.0.0.1:8463 "$token" smoke-read "$work/drive.mcap"
+python3 deploy/smoke.py http://127.0.0.1:8463 "$token" "$REPRISE_READ_TOKEN" "$work/drive.mcap"
 # The recording is still there after a new start.
 "${compose[@]}" restart server > /dev/null 2>&1
 "${compose[@]}" up -d --wait server > /dev/null 2>&1
-curl -fsS -H "Authorization: Bearer smoke-read" http://127.0.0.1:8463/recordings | grep -q '"state":"stored"'
+curl -fsS -H "Authorization: Bearer $REPRISE_READ_TOKEN" http://127.0.0.1:8463/recordings | grep -q '"state":"stored"'
 echo "Still there after a restart."

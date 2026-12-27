@@ -1,0 +1,2 @@
+# The word "smoke-read" is the token of a test server that lives for one minute. It is no secret.
+79e92398d9cf1c119998500a61b51d7314bfe124:deploy/smoke.sh:curl-auth-header:30
