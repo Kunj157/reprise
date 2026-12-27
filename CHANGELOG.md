@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-27
+
+### Added
+
+- `reprise triage` names the kind of a failure, with the facts behind it: late sensor, localization jump, blocked way or unknown.
+- The server does this for each new recording and puts similar failures into one group. `GET /groups` lists the groups, and `GET /recordings?group=ID` shows the drives of one.
+- `reprise-server triage` sorts all stored recordings again after a change of the rules.
+- A set of 17 recordings with a known cause. GitHub checks each rule with it.
+
 ## [0.6.0] - 2026-12-27
 
 ### Added
