@@ -91,7 +91,7 @@ Ten runs show a clear difference, not an exact rate. The report gives every run,
 4. Ignore points close to a wall, points farther than 4 m, and cells that fewer than 5 scans hit.
 5. Group the other points. Fit a rectangle to each group. The hidden depth gets a fixed value of 0.3 m.
 6. If a box ends just before a wall, continue it to the wall. Step 4 removed its points there.
-7. Find where the robot was when the scan first showed the box. The box appears when the robot comes near this place, not at a fixed time.
+7. Find where the robot was when the scan first showed the box. The box appears when the robot comes near this place, not at a fixed time. The simulator needs 0.4 s until the scanner sees a new box, so the rebuild starts it that much earlier.
 8. Write the world and the scenario file.
 
 ## Tools
@@ -129,6 +129,85 @@ The runs go in parallel jobs on GitHub. A laptop runs one or two at a time. Each
 - Changed: the robot has no depth camera now. The recording does not use it, and it made the simulation slow.
 - Changed: Nav2 waits 500 ms for an answer inside its own process. With the default of 20 ms, a busy computer gave up a goal in a free way.
 - Open: Nav2 and Gazebo do not give the same drive twice. The ten runs of each set show how large this effect is.
+
+## Result
+
+### Run 1: failed
+
+[Run 52035311048](https://github.com/Kunj157/reprise/actions/runs/52035311048) on 2026-12-27, 40 pairs. One limit was missed: only 7 of 10 rebuilt closed drives repeated the failure, and the limit is 8.
+
+| Check | Result | Limit | |
+|---|---|---|---|
+| closed: original as expected | 10 of 10 | at least 9 | pass |
+| narrow: original as expected | 10 of 10 | at least 9 | pass |
+| wide: original as expected | 10 of 10 | at least 9 | pass |
+| clear: original as expected | 10 of 10 | at least 9 | pass |
+| closed: rebuilt drive ends in the same way | 7 of 10 | at least 8 | FAIL |
+| narrow: rebuilt drive ends in the same way | 9 of 10 | at least 8 | pass |
+| wide: rebuilt drive ends in the same way | 10 of 10 | at least 8 | pass |
+| clear: rebuilt drive ends in the same way | 10 of 10 | at least 8 | pass |
+| closed: free way without the box | 10 of 10 | at least 9 | pass |
+| box: position of the visible face | 30 of 30, worst 0.025 m | all, 0.10 m | pass |
+| box: visible width | 30 of 30, worst 0.050 m | all, 0.10 m | pass |
+
+All 10 rebuilt closed drives ended with a failed path search. In pairs 2, 4 and 8 it came about one second before the search that failed in the original drive. Nav2 searches once per second, and the robot moves about 0.5 m in that time. So the place was 0.50 to 0.54 m away, and the limit is 0.5 m.
+
+<details><summary>All 40 pairs</summary>
+
+| Case | Run | Original | Rebuilt | Boxes | Face error | Width error | Without the box |
+|---|---|---|---|---|---|---|---|
+| closed | 1 | aborted, path search at (1.17, 0.02) | aborted, path search at (1.14, 0.01) | 1 | 0.019 | 0.038 | goal |
+| closed | 2 | aborted, path search at (1.18, 0.01) | aborted, path search at (0.68, 0.02) | 1 | 0.019 | 0.041 | goal |
+| closed | 3 | aborted, path search at (1.16, 0.04) | aborted, path search at (1.18, 0.02) | 1 | 0.019 | 0.032 | goal |
+| closed | 4 | aborted, path search at (1.69, 0.02) | aborted, path search at (1.16, 0.00) | 1 | 0.02 | 0.04 | goal |
+| closed | 5 | aborted, path search at (1.20, 0.01) | aborted, path search at (1.15, 0.02) | 1 | 0.02 | 0.041 | goal |
+| closed | 6 | aborted, path search at (1.20, 0.02) | aborted, path search at (1.14, 0.06) | 1 | 0.02 | 0.037 | goal |
+| closed | 7 | aborted, path search at (1.11, 0.06) | aborted, path search at (1.16, 0.05) | 1 | 0.019 | 0.03 | goal |
+| closed | 8 | aborted, path search at (1.65, -0.01) | aborted, path search at (1.15, 0.02) | 1 | 0.019 | 0.041 | goal |
+| closed | 9 | aborted, path search at (1.16, 0.02) | aborted, path search at (1.63, 0.02) | 1 | 0.019 | 0.038 | goal |
+| closed | 10 | aborted, path search at (1.66, 0.02) | aborted, path search at (1.63, 0.03) | 1 | 0.021 | 0.037 | goal |
+| narrow | 1 | aborted, path search at (0.71, 0.01) | aborted, path search at (0.70, 0.02) | 1 | 0.017 | 0.006 |  |
+| narrow | 2 | aborted, path search at (1.18, 0.02) | aborted, path search at (0.68, 0.02) | 1 | 0.02 | 0.04 |  |
+| narrow | 3 | aborted, path search at (1.20, 0.03) | aborted, path search at (1.62, 0.02) | 1 | 0.014 | 0.002 |  |
+| narrow | 4 | aborted, path search at (1.15, 0.00) | aborted, path search at (1.47, 0.05) | 1 | 0.019 | 0.044 |  |
+| narrow | 5 | aborted, path search at (1.66, 0.02) | aborted, path search at (1.62, 0.02) | 1 | 0.02 | 0.004 |  |
+| narrow | 6 | aborted, path search at (1.14, 0.06) | aborted, path search at (1.09, 0.07) | 1 | 0.019 | 0.043 |  |
+| narrow | 7 | aborted, path search at (0.70, 0.01) | aborted, path search at (1.14, 0.03) | 1 | 0.018 | 0.014 |  |
+| narrow | 8 | aborted, path search at (1.14, 0.01) | aborted, path search at (1.65, -0.00) | 1 | 0.017 | 0.045 |  |
+| narrow | 9 | aborted, path search at (1.65, 0.01) | aborted, path search at (1.18, 0.02) | 1 | 0.019 | 0.008 |  |
+| narrow | 10 | aborted, path search at (1.52, 0.06) | aborted, path search at (1.86, 0.03) | 1 | 0.018 | 0.05 |  |
+| wide | 1 | succeeded | succeeded | 1 | 0.023 | 0.001 |  |
+| wide | 2 | succeeded | succeeded | 1 | 0.018 | 0.005 |  |
+| wide | 3 | succeeded | succeeded | 1 | 0.022 | 0.005 |  |
+| wide | 4 | succeeded | succeeded | 1 | 0.025 | 0.008 |  |
+| wide | 5 | succeeded | succeeded | 1 | 0.02 | 0.006 |  |
+| wide | 6 | succeeded | succeeded | 1 | 0.023 | 0.01 |  |
+| wide | 7 | succeeded | succeeded | 1 | 0.015 | 0.004 |  |
+| wide | 8 | succeeded | succeeded | 1 | 0.024 | 0.012 |  |
+| wide | 9 | succeeded | succeeded | 1 | 0.022 | 0.002 |  |
+| wide | 10 | succeeded | succeeded, path following at (2.25, 0.25) | 1 | 0.02 | 0.002 |  |
+| clear | 1 | succeeded | succeeded | 0 |  |  |  |
+| clear | 2 | succeeded | succeeded | 0 |  |  |  |
+| clear | 3 | succeeded | succeeded | 0 |  |  |  |
+| clear | 4 | succeeded | succeeded | 0 |  |  |  |
+| clear | 5 | succeeded | succeeded | 0 |  |  |  |
+| clear | 6 | succeeded | succeeded | 0 |  |  |  |
+| clear | 7 | succeeded | succeeded | 0 |  |  |  |
+| clear | 8 | succeeded | succeeded | 0 |  |  |  |
+| clear | 9 | succeeded | succeeded | 0 |  |  |  |
+| clear | 10 | succeeded | succeeded | 0 |  |  |  |
+
+</details>
+
+### Change 1 of 2: the moment when the box appears
+
+The recordings of run 1 showed a fault in step 7 of the rebuild. The scenario starts the box when the robot is within 0.3 m of a place. The rebuild used the place of the first sighting, so it always started the box 0.3 m early. The time that the simulator needs to add the box, 0.4 s, hid only a part of this.
+
+- In run 1 the rebuilt box was visible too early in all 10 closed pairs, by 0.12 to 0.28 s.
+- Now the rebuild starts the box 0.4 s before the first sighting. This time is the median of 84 drives, 42 originals and their rebuilds, with a spread of 0.08 s.
+- Computed for the 30 recorded drives with a box, the new start makes the box visible within 0.05 s of the right moment.
+
+The positions of run 1 helped to find this fault, so they are development data now. Run 2 uses ten new positions from `draw_positions.py` with the seed 2, in the same ranges. They were drawn before any drive with the new trigger had ended. The limits did not change.
 
 ## Not part of this proof
 

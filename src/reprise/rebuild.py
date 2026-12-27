@@ -10,7 +10,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy import ndimage
 
-from reprise.drive import Box, Drive, Obstacle
+from reprise.drive import NEAR, SPAWN_TIME, Box, Drive, Obstacle
 from reprise.geometry import Pose
 from reprise.recording import Grid, Recording, RecordingError, Scan
 
@@ -74,6 +74,7 @@ def walls(grid: Grid) -> list[Box]:
 class _View:
     """The points of one scan on free ground, and the place from which the robot saw them."""
 
+    time: float
     robot: Pose
     points: Points
 
@@ -96,7 +97,7 @@ def obstacles(recording: Recording, grid: Grid) -> list[Obstacle]:
             points.append(seen)
             eyes.append(np.tile([view.robot.x, view.robot.y], (len(seen), 1)))
         box = _box(np.concatenate(points), np.concatenate(eyes)[0], grid)
-        found.append(Obstacle(box, _first_seen(views, box)))
+        found.append(Obstacle(box, _appears_at(recording, views, box)))
     return found
 
 
@@ -117,7 +118,7 @@ def _view(recording: Recording, scan: Scan, grid: Grid, open_floor: Mask, to_wal
     cells = _cells(grid, points)
     inside = (cells >= 0).all(axis=1) & (cells < grid.cells.shape).all(axis=1)
     points, cells = points[inside], cells[inside]
-    return _View(on_map, points[open_floor[tuple(cells.T)]])
+    return _View(scan.time, on_map, points[open_floor[tuple(cells.T)]])
 
 
 def _fit(pose: Pose, beams: Points, grid: Grid, to_wall: Points) -> Pose:
@@ -223,11 +224,25 @@ def _closeness(points: Points) -> float:
     return float((1 / np.maximum(to_side, 0.01)).sum())
 
 
-def _first_seen(views: list[_View], box: Box) -> Pose | None:
-    """Return the place of the robot when the box appeared, or nothing if it was there from the start."""
-    for number, view in enumerate(views):
+def _appears_at(recording: Recording, views: list[_View], box: Box) -> Pose | None:
+    """Return the place that makes the box visible when the robot first saw it.
+
+    The simulator needs time to add the box, and it starts when the robot is NEAR the place.
+    Returns nothing if the box was there from the start.
+    """
+    first = _first_seen(views, box)
+    if first is None or first is views[0]:
+        return None
+    time = first.time - SPAWN_TIME
+    odom, robot = recording.odom_in_map.at(time), recording.robot_in_odom.between(time)
+    start = odom.then(robot) if odom and robot else first.robot
+    return replace(start.then(Pose(NEAR, 0.0)), yaw=0.0)
+
+
+def _first_seen(views: list[_View], box: Box) -> _View | None:
+    for view in views:
         on_box = (view.points - (box.pose.x, box.pose.y)) @ _axes(box.pose.yaw)
         near = np.abs(on_box) <= np.array([box.length, box.width]) / 2 + 0.05
         if near.all(axis=1).sum() >= MIN_CELLS:
-            return replace(view.robot, yaw=0.0) if number else None
+            return view
     return None

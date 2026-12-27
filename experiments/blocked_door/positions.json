@@ -1,12 +1,12 @@
 [
-  {"run": 1, "side": "north", "shift": -0.07, "appears_at": 0.6},
-  {"run": 2, "side": "south", "shift": -0.06, "appears_at": 0.7},
-  {"run": 3, "side": "north", "shift": -0.04, "appears_at": 0.9},
-  {"run": 4, "side": "south", "shift": -0.03, "appears_at": 1.0},
-  {"run": 5, "side": "north", "shift": -0.02, "appears_at": 1.1},
-  {"run": 6, "side": "south", "shift": 0.02, "appears_at": 0.6},
-  {"run": 7, "side": "north", "shift": 0.03, "appears_at": 0.7},
-  {"run": 8, "side": "south", "shift": 0.05, "appears_at": 0.9},
-  {"run": 9, "side": "north", "shift": 0.06, "appears_at": 1.0},
-  {"run": 10, "side": "south", "shift": 0.07, "appears_at": 1.1}
+  {"run": 1, "side": "north", "shift": 0.064, "appears_at": 1.074},
+  {"run": 2, "side": "south", "shift": -0.062, "appears_at": 0.642},
+  {"run": 3, "side": "north", "shift": 0.047, "appears_at": 0.968},
+  {"run": 4, "side": "south", "shift": 0.024, "appears_at": 0.754},
+  {"run": 5, "side": "north", "shift": 0.015, "appears_at": 0.903},
+  {"run": 6, "side": "south", "shift": 0.011, "appears_at": 0.679},
+  {"run": 7, "side": "north", "shift": -0.01, "appears_at": 0.797},
+  {"run": 8, "side": "south", "shift": 0.031, "appears_at": 1.097},
+  {"run": 9, "side": "north", "shift": 0.063, "appears_at": 0.872},
+  {"run": 10, "side": "south", "shift": -0.008, "appears_at": 0.734}
 ]
