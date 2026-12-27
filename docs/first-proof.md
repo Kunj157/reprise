@@ -27,6 +27,20 @@ One more set takes the rebuilt closed worlds and removes the box. The robot must
 
 The closed case alone proves little, because almost any box in the door stops the robot. The narrow and wide cases show if the rebuild is exact enough. Trial runs in the original world set the two gaps: as close together as possible, and at most 0.2 m apart.
 
+Trial runs on 2026-12-27, four in the original world for each gap, two with the box on each side of the door:
+
+| Gap | Drives that reached the goal |
+|---|---|
+| 0.40 m | 0 of 4 |
+| 0.45 m | 0 of 4 |
+| 0.50 m | 1 of 4 |
+| 0.55 m | 3 of 4 |
+| 0.60 m | 4 of 4, one after a failed path search |
+| 0.65 m | 4 of 4 |
+| 0.70 m | 4 of 4 |
+
+So the narrow gap is 0.45 m and the wide gap is 0.65 m. The robot is 0.44 m wide for Nav2.
+
 ## Rules for an honest result
 
 - The rebuild gets the recording and nothing else. It runs in a container that has no access to the original world.

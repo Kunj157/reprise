@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- A simulated world with two rooms and a door. A box can appear in the door when the robot comes near. The robot drew the map itself.
 - `reprise end` says how a recorded drive ended: the result, the first step that failed and the place of the robot.
 - The reader refuses a recording with topics that only a simulator has.
 - An image with ROS 2, Nav2, Gazebo and the scenario runner. In it, a simulated robot drives to a goal, and the drive is recorded.
