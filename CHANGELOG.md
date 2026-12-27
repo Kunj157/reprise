@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-27
+
+### Added
+
+- [A page](https://kunj157.github.io/reprise/) replays original drives next to their rebuilds and shows the results of all proof runs.
+- `reprise gate` drives all stored scenarios with a release of the robot and blocks it if one drive fails. GitHub runs it for each change of the robot, the scenarios or the simulation.
+- `reprise minimize` cuts a rebuilt drive as long as the robot still fails in the same step.
+- The first stored scenario: a faulty release with a robot radius of 0.32 m refused a door that is wide enough.
+- Rebuild: the box appears again at the moment when the robot first saw it. Before, it came too early. The first proof run found this.
+- The first proof on GitHub: forty original drives, their rebuilds, and a report that checks the limits of the plan.
+- `reprise rebuild` makes a simulation from a recording alone: walls from the map, and boxes from laser points on free floor.
+- A simulated world with two rooms and a door. A box can appear in the door when the robot comes near. The robot drew the map itself.
+- `reprise end` says how a recorded drive ended: the result, the first step that failed and the place of the robot.
+- The reader refuses a recording with topics that only a simulator has.
+- An image with ROS 2, Nav2, Gazebo and the scenario runner. In it, a simulated robot drives to a goal, and the drive is recorded.
+- GitHub runs this drive for each change of the image or the scenario. An image from `dev` that passes goes to the registry.
+- The plan for the first proof: a robot finds its way blocked, and Reprise repeats the failure from the recording alone.

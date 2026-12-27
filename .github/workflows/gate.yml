@@ -1,0 +1,33 @@
+name: Release gate
+
+# A change of the robot must drive all stored scenarios. One failed drive blocks it.
+on:
+  pull_request:
+    branches: [dev, main]
+    paths: [robot/**, scenarios/**, sim/**, src/reprise/**, .github/workflows/gate.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Release gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - name: Drive all scenarios
+        shell: bash
+        run: uv run -q reprise gate scenarios robot/nav2.yaml --work runs/gate | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: gate
+          path: runs/gate
+          retention-days: 14

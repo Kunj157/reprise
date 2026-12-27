@@ -1,0 +1,28 @@
+import osc.helpers
+import osc.ros
+import osc.nav2
+
+# Drive through both rooms and draw the map with slam_toolbox, as a person does with a new robot.
+scenario mapping:
+    timeout(400s)
+    robot: differential_drive_robot
+    do serial:
+        run_process('gz sim -r -s ' + common.get_scenario_file_directory() + '/world.sdf', wait_for_shutdown: false)
+        ros_launch('nav2_bringup', 'tb3_simulation_launch.py', [
+            key_value('use_simulator', 'False'),
+            key_value('use_rviz', 'False'),
+            key_value('robot_sdf', '/reprise/sim/waffle.sdf.xacro'),
+            key_value('slam', 'True'),
+            key_value('params_file', common.get_scenario_file_directory() + '/nav2.yaml'),
+            key_value('x_pose', '0.0'),
+            key_value('y_pose', '0.0')
+        ], wait_for_shutdown: false)
+        robot.init_nav2(pose_3d(position_3d(x: 0.0m, y: 0.0m)), use_initial_pose: false, wait_for_amcl: false)
+        robot.nav_to_pose(pose_3d(position_3d(x: 2.2m, y: -1.2m)))
+        robot.nav_to_pose(pose_3d(position_3d(x: 2.2m, y: 1.2m)))
+        robot.nav_to_pose(pose_3d(position_3d(x: 4.0m, y: 0.2m)))
+        robot.nav_to_pose(pose_3d(position_3d(x: 6.2m, y: 1.2m)))
+        robot.nav_to_pose(pose_3d(position_3d(x: 6.2m, y: -1.2m)))
+        robot.nav_to_pose(pose_3d(position_3d(x: 4.0m, y: -1.2m)))
+        robot.nav_to_pose(pose_3d(position_3d(x: 0.0m, y: 0.0m)))
+        run_process('ros2 run nav2_map_server map_saver_cli -f ' + common.get_output_directory() + '/map --ros-args -p use_sim_time:=true')

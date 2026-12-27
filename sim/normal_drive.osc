@@ -1,0 +1,19 @@
+import osc.helpers
+import osc.ros
+import osc.nav2
+
+scenario normal_drive:
+    timeout(240s)
+    robot: differential_drive_robot
+    do serial:
+        ros_launch('nav2_bringup', 'tb3_simulation_launch.py', [
+            key_value('headless', 'True'),
+            key_value('use_rviz', 'False')
+        ], wait_for_shutdown: false)
+        # The recorder waits for all topics, and Nav2 makes /behavior_tree_log only after it has the start position.
+        # One after the other, both would wait for ever.
+        parallel:
+            bag_record(['/scan', '/odom', '/tf', '/tf_static', '/map', '/cmd_vel', '/behavior_tree_log'], storage: 'mcap', use_sim_time: true)
+            serial:
+                robot.init_nav2(pose_3d(position_3d(x: -2.0m, y: -0.5m)))
+                robot.nav_to_pose(pose_3d(position_3d(x: 0.55m, y: 0.55m)))

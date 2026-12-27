@@ -1,0 +1,148 @@
+{
+ "runs": [
+  {
+   "run": 1,
+   "link": "https://github.com/Kunj157/reprise/actions/runs/52035311048",
+   "checks": [
+    {
+     "name": "closed: original as expected",
+     "result": "10 of 10",
+     "limit": "at least 9",
+     "passed": true
+    },
+    {
+     "name": "narrow: original as expected",
+     "result": "10 of 10",
+     "limit": "at least 9",
+     "passed": true
+    },
+    {
+     "name": "wide: original as expected",
+     "result": "10 of 10",
+     "limit": "at least 9",
+     "passed": true
+    },
+    {
+     "name": "clear: original as expected",
+     "result": "10 of 10",
+     "limit": "at least 9",
+     "passed": true
+    },
+    {
+     "name": "closed: rebuilt drive ends in the same way",
+     "result": "7 of 10",
+     "limit": "at least 8",
+     "passed": false
+    },
+    {
+     "name": "narrow: rebuilt drive ends in the same way",
+     "result": "9 of 10",
+     "limit": "at least 8",
+     "passed": true
+    },
+    {
+     "name": "wide: rebuilt drive ends in the same way",
+     "result": "10 of 10",
+     "limit": "at least 8",
+     "passed": true
+    },
+    {
+     "name": "clear: rebuilt drive ends in the same way",
+     "result": "10 of 10",
+     "limit": "at least 8",
+     "passed": true
+    },
+    {
+     "name": "closed: free way without the box",
+     "result": "10 of 10",
+     "limit": "at least 9",
+     "passed": true
+    },
+    {
+     "name": "box: position of the visible face",
+     "result": "30 of 30, worst 0.025 m",
+     "limit": "all, 0.10 m",
+     "passed": true
+    },
+    {
+     "name": "box: visible width",
+     "result": "30 of 30, worst 0.050 m",
+     "limit": "all, 0.10 m",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "link": "https://github.com/Kunj157/reprise/actions/runs/52037295284",
+   "checks": [
+    {
+     "name": "closed: original as expected",
+     "result": "10 of 10",
+     "limit": "at least 9",
+     "passed": true
+    },
+    {
+     "name": "narrow: original as expected",
+     "result": "10 of 10",
+     "limit": "at least 9",
+     "passed": true
+    },
+    {
+     "name": "wide: original as expected",
+     "result": "10 of 10",
+     "limit": "at least 9",
+     "passed": true
+    },
+    {
+     "name": "clear: original as expected",
+     "result": "10 of 10",
+     "limit": "at least 9",
+     "passed": true
+    },
+    {
+     "name": "closed: rebuilt drive ends in the same way",
+     "result": "9 of 10",
+     "limit": "at least 8",
+     "passed": true
+    },
+    {
+     "name": "narrow: rebuilt drive ends in the same way",
+     "result": "9 of 10",
+     "limit": "at least 8",
+     "passed": true
+    },
+    {
+     "name": "wide: rebuilt drive ends in the same way",
+     "result": "10 of 10",
+     "limit": "at least 8",
+     "passed": true
+    },
+    {
+     "name": "clear: rebuilt drive ends in the same way",
+     "result": "10 of 10",
+     "limit": "at least 8",
+     "passed": true
+    },
+    {
+     "name": "closed: free way without the box",
+     "result": "10 of 10",
+     "limit": "at least 9",
+     "passed": true
+    },
+    {
+     "name": "box: position of the visible face",
+     "result": "30 of 30, worst 0.026 m",
+     "limit": "all, 0.10 m",
+     "passed": true
+    },
+    {
+     "name": "box: visible width",
+     "result": "30 of 30, worst 0.048 m",
+     "limit": "all, 0.10 m",
+     "passed": true
+    }
+   ]
+  }
+ ]
+}

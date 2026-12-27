@@ -8,6 +8,56 @@ Reprise turns a robot failure into a simulation test that blocks bad releases.
 4. It cuts the scenario to the smallest form that still fails.
 5. That scenario stays as a test for every later version.
 
-Status: nothing works yet. The first goal is one proof, with a robot that finds its way blocked.
+**[Replay the drives on the page](https://kunj157.github.io/reprise/)**, each original next to its rebuild.
 
-All robots in this project are simulated. A result here does not prove that the method works on a real robot.
+All robots in this project are simulated. A result here does not prove that the method works on a real robot. [The plan](docs/first-proof.md) has the limits, all runs and what went wrong.
+
+## What works
+
+| Command | What it does |
+|---|---|
+| `reprise end RECORDING` | Says how a drive ended: the result, the first step that failed and the place |
+| `reprise rebuild RECORDING FOLDER` | Makes a world and a scenario from the recording alone |
+| `reprise minimize RECORDING SCENARIO --work FOLDER` | Cuts the rebuilt drive as long as the robot still fails in the same step |
+| `reprise gate SCENARIOS SETTINGS --work FOLDER` | Drives all stored scenarios with a release and blocks it if one drive fails |
+
+A recording is a rosbag2 folder with MCAP files from a robot with Nav2. It holds the laser scans, the odometry, the transforms, the map, the behavior tree log, the goal and its result. The Nav2 settings lie next to it as `nav2.yaml`.
+
+Limits of the rebuild today: one flat floor, a 2D laser scanner, obstacles with the shape of a box, and obstacles that do not move after they appear.
+
+## Try it
+
+You need Docker, [uv](https://docs.astral.sh/uv/) and about 6 GB of free disk space. A drive needs about one minute.
+
+```bash
+# The current release of the robot must pass all stored scenarios.
+uv run reprise gate scenarios robot/nav2.yaml --work runs/gate
+
+# Make a release with a fault: the robot believes that it is 0.2 m wider. The gate blocks it.
+sed 's/robot_radius: 0.22/robot_radius: 0.32/' robot/nav2.yaml > runs/faulty.yaml
+uv run reprise gate scenarios runs/faulty.yaml --work runs/gate-faulty
+```
+
+One original drive, its rebuild and the comparison:
+
+```bash
+experiments/blocked_door/pair.sh "$(cat sim/image.txt)" closed north 0.0 0.8 runs/pair
+```
+
+To record the faulty release and cut the failure to a scenario again, run `experiments/release_gate/record_failure.sh runs/scenario runs/work`. It needs about 15 minutes.
+
+## How it is built
+
+- `src/reprise`: the Python code. It reads recordings without ROS.
+- `docker`, `sim`: the image with ROS 2 Jazzy, Nav2 and Gazebo Harmonic, and the scripts for one drive. `sim/image.txt` names the exact image of all results.
+- `experiments/blocked_door`: the forty pairs of the proof, their positions and the report.
+- `robot`: the settings of the release that the gate checks. `scenarios`: the stored failures.
+- `site`: the page.
+
+The rebuild of the proof runs in a container without a network that sees only the recording. Each drive gets a Docker network of its own, because ROS 2 programs find each other between containers and then mix their data.
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run mypy
+```
