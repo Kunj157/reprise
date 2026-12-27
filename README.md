@@ -25,6 +25,25 @@ A recording is a rosbag2 folder with MCAP files from a robot with Nav2. It holds
 
 Limits of the rebuild today: one flat floor, a 2D laser scanner, obstacles with the shape of a box, and obstacles that do not move after they appear.
 
+## Record on the robot
+
+`recorder` is a ROS 2 node in C++. It keeps the last moments in memory and writes a file only when a goal of Nav2 fails. Nav2 needs no change.
+
+```bash
+# In a workspace that has this repository in its src folder
+colcon build --packages-select reprise_recorder
+source install/setup.bash
+ros2 run reprise_recorder recorder --ros-args -p folder:=/data/failures -p settings_file:=/path/to/nav2.yaml
+```
+
+- The result of a goal comes from the status of the action, and the goal comes from the end of the planned path. If Nav2 finds no path at all, the goal stays unknown and `reprise rebuild` refuses the recording.
+- The map and the fixed transforms are sent only once, so the recorder always keeps them.
+- A new goal that replaces an old one is not a failure.
+- `max_megabytes` limits the memory (200), and `min_free_megabytes` protects the disk (1000). `seconds_before` sets how much it keeps from before the goal (5).
+- `results` says which ends it saves. The default is only `aborted`.
+
+GitHub lets it run next to a full recording of the same drive and compares both.
+
 ## Try it
 
 You need Docker, [uv](https://docs.astral.sh/uv/) and about 6 GB of free disk space. A drive needs about one minute.
@@ -50,6 +69,7 @@ To record the faulty release and cut the failure to a scenario again, run `exper
 
 - `src/reprise`: the Python code. It reads recordings without ROS.
 - `docker`, `sim`: the image with ROS 2 Jazzy, Nav2 and Gazebo Harmonic, and the scripts for one drive. `sim/image.txt` names the exact image of all results.
+- `recorder`: the ROS 2 node for the robot, and its tests that run without ROS.
 - `experiments/blocked_door`: the forty pairs of the proof, their positions and the report.
 - `robot`: the settings of the release that the gate checks. `scenarios`: the stored failures.
 - `site`: the page.
