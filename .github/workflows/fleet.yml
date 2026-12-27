@@ -1,0 +1,40 @@
+name: Fleet
+
+# A staged rollout on eight simulated robots. The label "fleet" on a pull request starts it.
+on:
+  push:
+    branches: [trial/fleet]
+  pull_request:
+    branches: [dev]
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fleet-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rollout:
+    name: A good release goes out, a faulty one comes back
+    if: github.event_name != 'pull_request' || github.event.label.name == 'fleet'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - shell: bash
+        run: experiments/fleet/run.sh runs/fleet | tee fleet.txt
+      - if: ${{ !cancelled() }}
+        run: grep -E '^(###|round|\|)' fleet.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: fleet
+          path: |
+            fleet.txt
+            runs/fleet/*.json
+            runs/fleet/fleet-*/end.json
+          retention-days: 90
