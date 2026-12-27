@@ -55,6 +55,20 @@ SCHEMAS = {
             **HEADER,
         ),
     ),
+    "/map": (
+        "nav_msgs/msg/OccupancyGrid",
+        _with(
+            "std_msgs/Header header\nnav_msgs/MapMetaData info\nint8[] data",
+            nav_msgs__MapMetaData=(
+                "builtin_interfaces/Time map_load_time\nfloat32 resolution\nuint32 width\nuint32 height\n"
+                "geometry_msgs/Pose origin"
+            ),
+            geometry_msgs__Pose="geometry_msgs/Point position\ngeometry_msgs/Quaternion orientation",
+            geometry_msgs__Point=VECTOR,
+            geometry_msgs__Quaternion=TURN,
+            **HEADER,
+        ),
+    ),
     "/reprise/result": ("std_msgs/msg/String", "string data"),
     "/true_pose": ("std_msgs/msg/String", "string data"),
 }
@@ -80,6 +94,22 @@ def step(name: str, state: str) -> tuple[str, dict[str, Any]]:
     now = {"sec": 0, "nanosec": 0}
     change = {"timestamp": now, "node_name": name, "previous_status": "RUNNING", "current_status": state}
     return "/behavior_tree_log", {"timestamp": now, "event_log": [change]}
+
+
+def empty_map(width: int = 80, height: int = 40) -> tuple[str, dict[str, Any]]:
+    """A free floor with a wall around it. The origin of the map lies 1 m inside."""
+    cells = [
+        100 if row in (0, height - 1) or column in (0, width - 1) else 0
+        for row in range(height)
+        for column in range(width)
+    ]
+    origin = {"position": {"x": -1.0, "y": -1.0, "z": 0.0}, "orientation": turn(0.0)}
+    info = {"map_load_time": {"sec": 0, "nanosec": 0}, "resolution": 0.1, "width": width, "height": height}
+    return "/map", {
+        "header": {"stamp": {"sec": 0, "nanosec": 0}, "frame_id": "map"},
+        "info": info | {"origin": origin},
+        "data": cells,
+    }
 
 
 def result(text: str) -> tuple[str, dict[str, Any]]:

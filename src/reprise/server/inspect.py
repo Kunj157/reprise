@@ -7,6 +7,7 @@ from pathlib import Path
 from reprise.geometry import Pose
 from reprise.recording import RecordingError, read
 from reprise.signature import DriveEnd, end_of
+from reprise.triage import Finding, examine, name_of
 
 
 class Refused(Exception):
@@ -22,6 +23,8 @@ class Facts:
     end: DriveEnd
     goal: Pose | None
     seconds: float | None
+    finding: Finding
+    map: str
 
 
 def inspect(file: Path, size: int, sha256: str) -> Facts:
@@ -33,6 +36,9 @@ def inspect(file: Path, size: int, sha256: str) -> Facts:
     try:
         recording = read(file)
         end = end_of(recording)
+        if recording.grid is None:
+            raise RecordingError("The recording has no map.")
+        finding, grid = examine(recording), name_of(recording.grid)
     except RecordingError as error:
         raise Refused(str(error)) from error
     except (OSError, MemoryError):
@@ -42,4 +48,5 @@ def inspect(file: Path, size: int, sha256: str) -> Facts:
         # A damaged file can break the reader at any place.
         raise Refused(f"The file cannot be read: {type(error).__name__}.") from error
     begin, stop = recording.goal_time, recording.result_time
-    return Facts(end, recording.goal, stop - begin if begin is not None and stop is not None else None)
+    seconds = stop - begin if begin is not None and stop is not None else None
+    return Facts(end, recording.goal, seconds, finding, grid)
