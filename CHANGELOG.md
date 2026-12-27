@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
+### Added
+
+- `reprise-server` takes recordings from robots. Files go in parts from the robot to an S3 storage, so an upload continues after a network loss.
+- The server checks each file. It refuses damaged files, files without a result, and files with topics that only a simulator has.
+- For each recording, it keeps the release and the settings of the robot, the result, the first failed step and the place.
+- `deploy/compose.yaml` starts the server with PostgreSQL and SeaweedFS.
+
 ## [0.4.0] - 2026-12-27
 
 ### Added
