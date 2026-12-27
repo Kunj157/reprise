@@ -32,12 +32,6 @@ public:
 
   void push(Message<Data> message)
   {
-    if (message.time < newest_ - BACKWARDS) {
-      // The clock of a simulation started again.
-      messages_.clear();
-      bytes_ = 0;
-      newest_ = message.time;
-    }
     newest_ = std::max(newest_, message.time);
     bytes_ += message.bytes;
     messages_.push_back(std::move(message));
@@ -45,13 +39,20 @@ public:
   }
 
   /// Keep a message that its publisher sends only once, such as the map. It never gets too old.
-  void keep(Message<Data> message, size_t count)
+  /// Only a newer message with the same topic and part replaces it.
+  void keep(Message<Data> message, const std::string & part = "")
   {
-    auto & kept = kept_[message.topic];
-    kept.push_back(std::move(message));
-    while (kept.size() > count) {
-      kept.pop_front();
-    }
+    auto key = std::make_pair(message.topic, part);
+    kept_.insert_or_assign(std::move(key), std::move(message));
+  }
+
+  /// Forget all times, because the clock of a simulation started again. Kept messages stay.
+  void reset()
+  {
+    messages_.clear();
+    bytes_ = 0;
+    newest_ = 0;
+    driving_ = false;
   }
 
   void start_drive(int64_t time)
@@ -75,11 +76,9 @@ public:
   {
     const auto from = drive_start_ - lead_;
     std::vector<Message<Data>> found;
-    for (const auto & [topic, kept] : kept_) {
-      for (auto message : kept) {
-        message.time = std::max(message.time, from);
-        found.push_back(std::move(message));
-      }
+    for (const auto & [key, message] : kept_) {
+      found.push_back(message);
+      found.back().time = from;
     }
     for (const auto & message : messages_) {
       if (message.time >= from) {
@@ -94,8 +93,6 @@ public:
   size_t bytes() const {return bytes_;}
 
 private:
-  static constexpr int64_t BACKWARDS = 1'000'000'000;
-
   void drop_old()
   {
     const auto from = (driving_ ? drive_start_ : newest_) - lead_;
@@ -116,7 +113,7 @@ private:
   bool driving_ = false;
   bool complete_ = true;
   std::deque<Message<Data>> messages_;
-  std::map<std::string, std::deque<Message<Data>>> kept_;
+  std::map<std::pair<std::string, std::string>, Message<Data>> kept_;
 };
 
 }  // namespace reprise

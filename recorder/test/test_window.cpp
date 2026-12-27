@@ -41,10 +41,12 @@ void a_drive_stays_from_the_moments_before_it_to_its_end()
 void the_map_stays_although_it_came_long_ago()
 {
   Window window(5 * SECOND, 1000);
-  window.keep({"/map", 0, 1, 1}, 1);
-  window.keep({"/map", 1, 2, 1}, 1);
-  window.keep({"/tf_static", 0, 3, 1}, 100);
-  window.keep({"/tf_static", 0, 4, 1}, 100);
+  window.keep({"/map", 0, 1, 1});
+  window.keep({"/map", 1, 2, 1});
+  window.keep({"/tf_static", 0, 3, 1}, "scanner");
+  for (int again = 0; again < 200; ++again) {
+    window.keep({"/tf_static", 0, 4, 1}, "wheel");
+  }
   for (int64_t second = 0; second <= 100; ++second) {
     window.push(scan(second));
   }
@@ -71,13 +73,19 @@ void a_drive_that_is_too_large_loses_its_start_and_says_so()
   CHECK(window.complete());
 }
 
-void a_clock_that_starts_again_clears_the_window()
+void a_clock_that_starts_again_during_a_drive_loses_only_the_old_times()
 {
   Window window(5 * SECOND, 1000);
+  window.keep({"/map", 100 * SECOND, 1, 1});
+  window.start_drive(100 * SECOND);
   window.push(scan(100));
+  window.reset();
   window.push(scan(1));
   window.start_drive(1 * SECOND);
-  CHECK(window.drive().size() == 1);
+  window.push(scan(2));
+  const auto drive = window.drive();
+  CHECK(drive.size() == 3);
+  CHECK(drive[0].topic == "/map" && drive[1].data == 1 && drive[2].data == 2);
 }
 
 int main()
@@ -86,5 +94,5 @@ int main()
   a_drive_stays_from_the_moments_before_it_to_its_end();
   the_map_stays_although_it_came_long_ago();
   a_drive_that_is_too_large_loses_its_start_and_says_so();
-  a_clock_that_starts_again_clears_the_window();
+  a_clock_that_starts_again_during_a_drive_loses_only_the_old_times();
 }

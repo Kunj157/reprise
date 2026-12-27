@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 
 find_package(ament_cmake REQUIRED)
-set(packages action_msgs geometry_msgs nav_msgs rclcpp rosbag2_cpp rosbag2_storage std_msgs)
+set(packages action_msgs geometry_msgs nav_msgs rclcpp rosbag2_cpp rosbag2_storage std_msgs tf2_msgs)
 foreach(package ${packages})
   find_package(${package} REQUIRED)
 endforeach()

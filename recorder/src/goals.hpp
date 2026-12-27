@@ -1,9 +1,12 @@
 // Follow the goals of an action server through its status messages. No ROS here.
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <optional>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace reprise
@@ -19,52 +22,60 @@ struct Goal
   Status status;
 };
 
-inline bool is_active(Status status)
+inline bool has_ended(Status status)
 {
-  return status == Status::accepted || status == Status::executing || status == Status::canceling;
+  return status == Status::succeeded || status == Status::canceled || status == Status::aborted;
 }
 
+/// A goal started, or it ended with this status.
+struct GoalEvent
+{
+  Status status;
+  int64_t accepted;
+
+  bool started() const {return !has_ended(status);}
+};
+
+/// The server works on one goal at a time. A new goal that arrives before the end of the old one replaces
+/// it. The server then aborts the old goal, but that is no failure, so nothing says so here.
 class GoalFollower
 {
 public:
-  struct Change
+  std::vector<GoalEvent> update(std::vector<Goal> goals)
   {
-    bool started = false;
-    std::optional<Status> ended;  // the end of the goal before
-  };
-
-  /// A new goal replaces the old one. The server then aborts the old goal, but that is no failure.
-  Change update(const std::vector<Goal> & goals)
-  {
-    Change change;
-    if (current_) {
-      for (const auto & goal : goals) {
-        if (goal.id == current_->id && !is_active(goal.status)) {
-          change.ended = goal.status;
-        }
-      }
-    }
-    const Goal * newest = nullptr;
+    std::stable_sort(
+      goals.begin(), goals.end(), [](const auto & a, const auto & b) {return a.accepted < b.accepted;});
+    std::vector<GoalEvent> events;
     for (const auto & goal : goals) {
-      const bool newer = !current_ || goal.accepted > current_->accepted;
-      if (is_active(goal.status) && newer && (!newest || goal.accepted > newest->accepted)) {
-        newest = &goal;
+      if (current_ == goal.id && has_ended(goal.status)) {
+        events.push_back({goal.status, goal.accepted});
+        current_.reset();
       }
     }
-    if (newest) {
-      change.started = true;
-      if (change.ended == Status::aborted) {
-        change.ended.reset();
+    std::set<std::string> known;
+    for (const auto & goal : goals) {
+      known.insert(goal.id);
+      const bool old = known_.count(goal.id) || (first_ && has_ended(goal.status));
+      if (old || goal.status == Status::unknown) {
+        continue;
       }
-      current_ = *newest;
-    } else if (change.ended) {
-      current_.reset();
+      events.push_back({Status::accepted, goal.accepted});
+      current_ = goal.id;
+      if (has_ended(goal.status)) {
+        // The goal ended so fast that no message showed it active.
+        events.push_back({goal.status, goal.accepted});
+        current_.reset();
+      }
     }
-    return change;
+    known_ = std::move(known);
+    first_ = false;
+    return events;
   }
 
 private:
-  std::optional<Goal> current_;
+  bool first_ = true;
+  std::optional<std::string> current_;
+  std::set<std::string> known_;
 };
 
 }  // namespace reprise

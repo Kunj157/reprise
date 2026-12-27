@@ -20,6 +20,6 @@ set -u
 ros2 run reprise_recorder recorder --ros-args -p use_sim_time:=true -p "folder:=$out-failures" -p min_free_megabytes:=100 \
   -p "settings_file:=$(dirname "$scenario")/nav2.yaml" > "$build/recorder.txt" 2>&1 &
 recorder=$!
-trap 'pkill -INT -P "$recorder" 2>/dev/null || true; cat "$build/recorder.txt"' EXIT
+trap 'pkill -INT -P "$recorder" 2>/dev/null; wait "$recorder" || true; cat "$build/recorder.txt"' EXIT
 sim/drive.sh "$scenario" "$out"
 sleep 3
