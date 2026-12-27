@@ -38,6 +38,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=EXPECTED)
     parser.add_argument("pair", type=Path, help="folder with the runs of one original drive")
+    parser.add_argument("--commit", required=True, help="version of this repository")
+    parser.add_argument("--image", required=True, help="identity of the simulation image")
     arguments = parser.parse_args()
     pair, case = arguments.pair, arguments.case
 
@@ -45,14 +47,23 @@ def main() -> None:
     rebuilt = end(pair / "rebuilt_run")
     truth = json.loads((pair / "original" / "truth.json").read_text())["obstacles"]
     found = json.loads((pair / "rebuilt" / "rebuilt.json").read_text())["obstacles"]
+    as_expected = bool(original and original.reached_goal == EXPECTED[case])
+    # A pair counts for the rebuild only if its original drive ended as expected.
+    # A free way must also stay free: a box that does not exist is an error, even if the robot gets past it.
+    repeated = bool(as_expected and original and rebuilt and original.same_as(rebuilt))
     result: dict[str, Any] = {
         "case": case,
+        "commit": arguments.commit,
+        "image": arguments.image,
         "original": original and asdict(original),
-        "original_as_expected": bool(original and original.reached_goal == EXPECTED[case]),
         "rebuilt": rebuilt and asdict(rebuilt),
-        "rebuilt_same": bool(original and rebuilt and original.same_as(rebuilt)),
         "obstacles": len(found),
+        "original_as_expected": as_expected,
+        "rebuilt_as_wanted": repeated and len(found) == len(truth),
     }
+    if truth:
+        # No box or more than one box means that the position check fails too.
+        result["face_error"] = result["width_error"] = None
     if truth and len(found) == 1:
         front, low, high = sides(truth[0])
         found_front, found_low, found_high = sides(found[0])
