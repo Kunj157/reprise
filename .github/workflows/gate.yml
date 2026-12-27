@@ -1,11 +1,17 @@
 name: Release gate
 
-# A change of the robot must drive all stored scenarios. One failed drive blocks it.
+# A change of the robot must drive all stored scenarios. It passes only if the drives show clearly that it
+# still reaches the goal.
 on:
   pull_request:
     branches: [dev, main]
     paths: [robot/**, scenarios/**, sim/**, src/reprise/**, .github/workflows/gate.yml]
   workflow_dispatch:
+    inputs:
+      measure:
+        description: Drive the stored scenarios 30 times with a good and a faulty release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,19 +21,79 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  gate:
-    name: Release gate
+  list:
+    name: List the scenarios
+    if: ${{ !inputs.measure }}
+    runs-on: ubuntu-latest
+    outputs:
+      scenarios: ${{ steps.list.outputs.scenarios }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        run: |
+          cd scenarios
+          scenarios=$(ls -d */ | tr -d / | jq -Rnc '[inputs]')
+          [ "$scenarios" != "[]" ]
+          echo "scenarios=$scenarios" >> "$GITHUB_OUTPUT"
+
+  drive:
+    name: Drive ${{ matrix.scenario }}
+    needs: list
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: ${{ fromJSON(needs.list.outputs.scenarios) }}
     steps:
       - uses: actions/checkout@v7
       - run: pipx install uv
-      - name: Drive all scenarios
+      # 1 blocks the release. 3 says that the drives give not enough evidence. Both stop it.
+      - name: Drive until the result is clear
         shell: bash
-        run: uv run -q reprise gate scenarios robot/nav2.yaml --work runs/gate | tee -a "$GITHUB_STEP_SUMMARY"
+        run: >
+          uv run -q reprise gate scenarios robot/nav2.yaml --only "${{ matrix.scenario }}" --work runs/gate
+          | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: gate
+          name: gate-${{ matrix.scenario }}
           path: runs/gate
           retention-days: 14
+
+  gate:
+    name: Release gate
+    needs: [list, drive]
+    if: ${{ !cancelled() && !inputs.measure }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[ "${{ needs.list.result }} ${{ needs.drive.result }}" = "success success" ]'
+
+  # How often does each release reach the goal? The rule of the gate needs these two rates.
+  measure:
+    name: Measure ${{ matrix.release }} ${{ matrix.part }}
+    if: ${{ inputs.measure }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        release: [good, faulty]
+        part: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - name: Drive
+        shell: bash
+        run: |
+          mkdir -p runs
+          radius=${{ matrix.release == 'good' && '0.22' || '0.32' }}
+          sed "s/robot_radius: 0.22/robot_radius: $radius/" robot/nav2.yaml > runs/release.yaml
+          [ "$(grep -c "robot_radius: $radius" runs/release.yaml)" = 2 ]
+          uv run -q reprise gate scenarios runs/release.yaml --work runs/gate --runs 6 | tee runs/table.md
+          cat runs/table.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: measure-${{ matrix.release }}-${{ matrix.part }}
+          path: runs/table.md
+          retention-days: 90
