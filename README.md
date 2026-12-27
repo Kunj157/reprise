@@ -8,7 +8,9 @@ Reprise turns a robot failure into a simulation test that blocks bad releases.
 4. It cuts the scenario to the smallest form that still fails.
 5. That scenario stays as a test for every later version.
 
-**[Replay the drives on the page](https://kunj157.github.io/reprise/)**, each original next to its rebuild.
+[![A real robot drives through a corridor, inside the walls that Reprise made from its map](site/media/poster.jpg)](https://kunj157.github.io/reprise/)
+
+**[Open the page](https://kunj157.github.io/reprise/)** for the film of 84 seconds and the 3D replay of the drives. The real footage comes from the [Semantic2D dataset](https://zenodo.org/records/18350696) (Xie, Pan, Zhang, Pan and Dames, CC BY 4.0). That robot never ran Reprise.
 
 All robots in this project are simulated. A result here does not prove that the method works on a real robot. [The plan](docs/first-proof.md) has the limits, all runs and what went wrong.
 
