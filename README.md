@@ -21,7 +21,7 @@ All robots in this project are simulated. A result here does not prove that the 
 | `reprise end RECORDING` | Says how a drive ended: the result, the first step that failed and the place |
 | `reprise rebuild RECORDING FOLDER` | Makes a world and a scenario from the recording alone |
 | `reprise minimize RECORDING SCENARIO --work FOLDER` | Cuts the rebuilt drive as long as the robot still fails in the same step |
-| `reprise gate SCENARIOS SETTINGS --work FOLDER` | Drives all stored scenarios with a release and blocks it if one drive fails |
+| `reprise gate SCENARIOS SETTINGS --work FOLDER` | Drives each stored scenario until the result is clear: the release passes, is blocked, or there is not enough evidence |
 
 A recording is a rosbag2 folder with MCAP files from a robot with Nav2. It holds the laser scans, the odometry, the transforms, the map, the behavior tree log, the goal and its result. The Nav2 settings lie next to it as `nav2.yaml`.
 

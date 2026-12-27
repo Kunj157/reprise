@@ -9,11 +9,15 @@ from pathlib import Path
 
 from reprise import gate
 from reprise.drive import Drive, write, write_map
+from reprise.evidence import Decision, Rule
 from reprise.minimize import minimize, route_to_failure
 from reprise.rebuild import rebuild
 from reprise.recording import Recording, RecordingError, read
 from reprise.signature import end_of
 from reprise.simulation import SimulationError, Simulator
+
+# 2 says that the command itself failed.
+EXIT_CODES = {Decision.PASS: 0, Decision.BLOCKED: 1, Decision.UNDECIDED: 3}
 
 
 def main() -> int:
@@ -40,12 +44,16 @@ def main() -> int:
     check = commands.add_parser("gate", help="drive all stored scenarios with a release of the robot")
     check.add_argument("scenarios", type=Path)
     check.add_argument("settings", type=Path, help="the Nav2 settings of the release")
+    check.add_argument("--only", action="append", default=[], help="name of a scenario; can come again")
+    check.add_argument(
+        "--runs", type=int, help="measure: always drive this number of times, and only count the goals"
+    )
     check.set_defaults(run=_gate)
+    small.add_argument("--runs", type=int, default=2, help="drives for each question")
 
-    for command, runs in ((small, 2), (check, 3)):
+    for command in (small, check):
         command.add_argument("--repository", type=Path, default=Path.cwd(), help="folder with sim/run.sh")
         command.add_argument("--work", type=Path, required=True, help="new folder below runs/ for all files")
-        command.add_argument("--runs", type=int, default=runs, help="drives for each question")
 
     arguments = parser.parse_args()
     try:
@@ -103,6 +111,8 @@ def _minimize(arguments: argparse.Namespace) -> int:
 
 
 def _gate(arguments: argparse.Namespace) -> int:
+    if arguments.runs is not None and arguments.runs < 1:
+        raise ValueError("A measurement needs at least one drive.")
     image = (arguments.repository / "sim" / "image.txt").read_text().strip()
     verdicts = gate.check(
         arguments.scenarios,
@@ -110,10 +120,14 @@ def _gate(arguments: argparse.Namespace) -> int:
         arguments.repository.resolve(),
         image,
         arguments.work.resolve(),
+        Rule(),
+        arguments.only,
         arguments.runs,
     )
     print(gate.table(verdicts))
-    return 0 if all(verdict.passed for verdict in verdicts) else 1
+    if arguments.runs is not None:
+        return EXIT_CODES[Decision.UNDECIDED] if any(verdict.broken for verdict in verdicts) else 0
+    return EXIT_CODES[gate.overall(verdicts)]
 
 
 def _simulator(arguments: argparse.Namespace, settings: Path, map_folder: Path) -> Simulator:
