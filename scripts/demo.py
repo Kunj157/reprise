@@ -2,10 +2,10 @@
 
 demo.py SERVER DRIVES ANSWERS
 
-DRIVES has one folder for each drive, NAME/original.mcap and NAME/rebuilt.mcap, nav2.yaml, and rollouts.json
-with the rollouts of experiments/fleet. The names of the robots and the releases are invented, because one
-simulated robot made all drives. REPRISE_READ_TOKEN, REPRISE_RELEASE_TOKEN and REPRISE_ROBOTS (robot=token, with commas)
-come from the environment.
+DRIVES has one folder for each drive, NAME/original.mcap and NAME/rebuilt.mcap, and also nav2.yaml and
+rollouts.json with the rollouts of experiments/fleet. The names of the robots and the releases are invented,
+because one simulated robot made all drives. REPRISE_READ_TOKEN, REPRISE_RELEASE_TOKEN and REPRISE_ROBOTS
+(robot=token, with commas) come from the environment.
 """
 
 import hashlib
