@@ -1,13 +1,14 @@
 [
-  {"name": "late-1", "faults": [{"kind": "late scan", "delay": 1.59, "at": {"x": 1.16, "y": 0.0, "yaw": 0.0}}]},
-  {"name": "shift-1", "faults": [{"kind": "jump", "offset": {"x": 1.64, "y": 1.51, "yaw": 0.0}, "at": {"x": 1.54, "y": 0.0, "yaw": 0.0}}]},
-  {"name": "shift-2", "faults": [{"kind": "jump", "offset": {"x": 2.21, "y": -1.79, "yaw": 0.0}, "at": {"x": 1.04, "y": 0.0, "yaw": 0.0}}]},
-  {"name": "shift-3", "faults": [{"kind": "jump", "offset": {"x": 2.25, "y": 1.35, "yaw": 0.0}, "at": {"x": 0.93, "y": 0.0, "yaw": 0.0}}]},
-  {"name": "shift-4", "faults": [{"kind": "jump", "offset": {"x": 1.74, "y": -1.47, "yaw": 0.0}, "at": {"x": 1.47, "y": 0.0, "yaw": 0.0}}]},
-  {"name": "shift-5", "faults": [{"kind": "jump", "offset": {"x": 1.66, "y": 1.24, "yaw": 0.0}, "at": {"x": 1.47, "y": 0.0, "yaw": 0.0}}]},
-  {"name": "shift-6", "faults": [{"kind": "jump", "offset": {"x": 2.15, "y": -1.75, "yaw": 0.0}, "at": {"x": 1.11, "y": 0.0, "yaw": 0.0}}]},
-  {"name": "shift-7", "faults": [{"kind": "jump", "offset": {"x": 2.38, "y": 1.4, "yaw": 0.0}, "at": {"x": 0.86, "y": 0.0, "yaw": 0.0}}]},
-  {"name": "shift-8", "faults": [{"kind": "jump", "offset": {"x": 2.06, "y": -1.54, "yaw": 0.0}, "at": {"x": 1.0, "y": 0.0, "yaw": 0.0}}]},
-  {"name": "shift-9", "faults": [{"kind": "jump", "offset": {"x": 2.18, "y": 1.36, "yaw": 0.0}, "at": {"x": 0.9, "y": 0.0, "yaw": 0.0}}]},
-  {"name": "shift-10", "faults": [{"kind": "jump", "offset": {"x": 1.64, "y": -1.26, "yaw": 0.0}, "at": {"x": 1.51, "y": 0.0, "yaw": 0.0}}]}
+  {"name": "late-1", "faults": [{"kind": "late scan", "delay": 1.01, "at": {"x": 1.18, "y": 0.0, "yaw": 0.0}}]},
+  {"name": "shift-1", "faults": [{"kind": "jump", "offset": {"x": -0.23, "y": 1.86, "yaw": 0.0}, "at": {"x": 1.33, "y": 0.0, "yaw": 0.0}}]},
+  {"name": "clear-1", "faults": []},
+  {"name": "shift-2", "faults": [{"kind": "jump", "offset": {"x": 0.41, "y": -1.71, "yaw": 0.0}, "at": {"x": 1.33, "y": 0.0, "yaw": 0.0}}]},
+  {"name": "shift-3", "faults": [{"kind": "jump", "offset": {"x": -0.44, "y": 1.88, "yaw": 0.0}, "at": {"x": 1.07, "y": 0.0, "yaw": 0.0}}]},
+  {"name": "shift-4", "faults": [{"kind": "jump", "offset": {"x": -0.19, "y": -1.82, "yaw": 0.0}, "at": {"x": 1.56, "y": 0.0, "yaw": 0.0}}]},
+  {"name": "shift-5", "faults": [{"kind": "jump", "offset": {"x": 0.1, "y": 1.8, "yaw": 0.0}, "at": {"x": 0.94, "y": 0.0, "yaw": 0.0}}]},
+  {"name": "shift-6", "faults": [{"kind": "jump", "offset": {"x": -0.14, "y": -1.84, "yaw": 0.0}, "at": {"x": 1.57, "y": 0.0, "yaw": 0.0}}]},
+  {"name": "shift-7", "faults": [{"kind": "jump", "offset": {"x": -0.47, "y": 1.86, "yaw": 0.0}, "at": {"x": 1.09, "y": 0.0, "yaw": 0.0}}]},
+  {"name": "shift-8", "faults": [{"kind": "jump", "offset": {"x": 0.05, "y": -1.74, "yaw": 0.0}, "at": {"x": 1.14, "y": 0.0, "yaw": 0.0}}]},
+  {"name": "shift-9", "faults": [{"kind": "jump", "offset": {"x": -0.29, "y": 1.76, "yaw": 0.0}, "at": {"x": 1.08, "y": 0.0, "yaw": 0.0}}]},
+  {"name": "shift-10", "faults": [{"kind": "jump", "offset": {"x": -0.31, "y": -1.85, "yaw": 0.0}, "at": {"x": 1.56, "y": 0.0, "yaw": 0.0}}]}
 ]

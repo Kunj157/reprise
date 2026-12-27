@@ -81,6 +81,14 @@ def test_normal_scans_are_no_fault(lateness: list[float]) -> None:
     assert late_scan(recording) == []
 
 
+def test_one_scan_with_a_wrong_clock_does_not_change_the_delay() -> None:
+    recording = driving()
+    scans(recording, [1.4, 0.9, -0.15] + [0.02] * 17 + [1.52] * 15)
+    [found] = late_scan(recording)
+    assert isinstance(found.fault, LateScan)
+    assert found.fault.delay == pytest.approx(1.5)
+
+
 def test_two_late_scans_after_a_pause_are_enough() -> None:
     recording = driving(4.5)
     scans(recording, [0.05] * 20 + [0.95] * 2)
