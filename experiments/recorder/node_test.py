@@ -13,7 +13,8 @@ import rclpy
 import rosbag2_py
 from action_msgs.msg import GoalStatus, GoalStatusArray
 from geometry_msgs.msg import PoseStamped, TransformStamped
-from nav_msgs.msg import OccupancyGrid, Path as Route
+from nav_msgs.msg import OccupancyGrid
+from nav_msgs.msg import Path as Route
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.serialization import deserialize_message
 from rosgraph_msgs.msg import Clock
