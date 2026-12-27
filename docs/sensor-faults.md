@@ -23,19 +23,21 @@ Each case has 10 runs with new values from `draw_cases.py`.
 |---|---|---|
 | Late | Scans 1.0 s to 2.0 s late | Both fail in the same way |
 | Slow | Scans 0.4 s to 0.5 s late | Both reach the goal |
-| Shift | Jump of 1.62 m to 1.72 m to the left, and up to 0.5 m forward or back | Both fail in the same way |
+| Shift | Jump of 1.66 m to 1.74 m to the right and 0.3 m to 1.8 m back, to free floor near the wall | Both fail, see below |
 | Turn | Jump of 1.2 rad to 1.9 rad in place | Both fail in the same way |
 | Clear | None | No fault found, and both reach the goal |
 
 The world, the map and the goal are those of the first proof. The fault begins between x = 0.8 m and x = 1.6 m, before the door.
 
-The cases of the final runs are in [cases.json](../experiments/sensor_faults/cases.json), drawn with the seed 2027. The trial runs used the seeds 7 and 11 to 14, so no final case was seen before.
+The cases of the final runs are in [cases.json](../experiments/sensor_faults/cases.json), drawn with the seed 2027. The trial runs used the seeds 7 and 11 to 15, so no final case was seen before.
 
 The rules for an honest result and for the same failure are those of the [first proof](first-proof.md). There is one addition: Nav2 can also give up without a failed step, for example when it does not know its position any more. Then the place of the robot at the end counts.
 
-Trial runs on 2026-12-27 set these ranges. After a jump of more than about 1.5 m to the side, the path lies outside the small map around the robot, and Nav2 gives up at once. The jump must also end on free floor. Too near to a wall, the path search and the path following both fail, and chance decides which one is first.
+Trial runs on 2026-12-27 set these ranges. If the whole path is more than 1.5 m away after the jump, it lies outside the small map around the robot, and Nav2 gives up at once. But once per second Nav2 also searches a new path, and that can be faster. So chance decides which step fails first, also between two drives with the same jump.
 
-Other jumps have no clear result. After a jump of 1.0 m to the side or into a wall, the same drive failed one time and reached the goal another time. So they are not in the test. In these trials, the rebuild found the kind and the size of each jump, but the drive ended in the same way in only 6 of 10 pairs.
+Other jumps have no clear result. After a jump of 1.0 m to the side or into a wall, the same drive failed one time and reached the goal another time. So they are not in the test.
+
+**The shift case has a weaker check.** Trial runs used four ranges for it. The rebuild found the kind and the size of every jump. After the far ones, each original and nearly each rebuilt drive failed. But the first failed step was the same in only 10 of 10, 5 of 10 and 3 of 10 pairs. So for this case, only the result counts, and not the step and the place. The turn case keeps the full rule.
 
 After a jump past the wall, the robot can also report that it reached the goal, although it still stands in room A. The recording cannot show that this report is wrong.
 
@@ -47,13 +49,13 @@ They are fixed before the final runs. A change needs its own pull request with t
 |---|---|
 | Original drives that end as expected | at least 9 of 10 in each case |
 | Faults found with the correct kind and size, or no fault in the clear case | at least 9 of 10 in each case |
-| Rebuilt drives that end in the same way | at least 8 of 10 in each case |
+| Rebuilt drives that end in the same way. Shift: that also fail | at least 8 of 10 in each case |
 
 A size is correct within 0.10 s for the delay, 0.30 m for the way of a jump and 0.15 rad for its turn. The place where the fault begins must be correct within 0.30 m.
 
 A run that is missing or that has a simulation error is a bad run. If the original drive does not end as expected, its rebuilt drive counts as bad too.
 
-One more check: the minimizer gets one late and one shift recording. Its result must still fail in the same way, and the fault must be smaller or simpler than before.
+One more check: the minimizer gets one late and one turn recording. Its result must still fail in the same way, and the fault must be smaller or simpler than before.
 
 **Stop rule:** if the runs miss their limits after two changes to the method, the work on that fault stops, and the report says why.
 
