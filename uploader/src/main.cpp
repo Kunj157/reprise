@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <map>
+#include <sstream>
 #include <string>
 #include <thread>
 
@@ -48,9 +49,14 @@ public:
   void send(const Recording & recording)
   {
     const auto size = fs::file_size(recording.file);
-    const json announcement{
+    json announcement{
       {"name", recording.name}, {"release", options_.release}, {"size", size},
       {"settings", text_of(recording.folder / "nav2.yaml")}, {"sha256", sha256(recording.file)}};
+    // A simulated drive has a file with the ID of the recording that it repeats.
+    std::istringstream original(text_of(recording.folder / "rebuild_of"));
+    if (std::string id; original >> id) {
+      announcement["rebuild_of"] = id;
+    }
     // Invalid UTF-8 in the settings must not stop the upload.
     const auto body = announcement.dump(-1, ' ', false, json::error_handler_t::replace);
     const auto answer = http_.get_or_post(options_.server + "/uploads", options_.token, &body);
