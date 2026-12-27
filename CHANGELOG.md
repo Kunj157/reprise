@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- [A page](https://kunj157.github.io/reprise/) replays original drives next to their rebuilds and shows the results of all proof runs.
 - `reprise gate` drives all stored scenarios with a release of the robot and blocks it if one drive fails. GitHub runs it for each change of the robot, the scenarios or the simulation.
 - `reprise minimize` cuts a rebuilt drive as long as the robot still fails in the same step.
 - The first stored scenario: a faulty release with a robot radius of 0.32 m refused a door that is wide enough.
