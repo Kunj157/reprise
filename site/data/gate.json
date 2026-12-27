@@ -5,7 +5,13 @@
   "Three drives do not find a fault that shows only now and then."
  ],
  "links": [
-  {"text": "Good release, passed", "url": "https://github.com/Kunj157/reprise/actions/runs/52036858609"},
-  {"text": "Faulty release, blocked", "url": "https://github.com/Kunj157/reprise/actions/runs/52036862361"}
+  {
+   "text": "Pull request with the good release, passed",
+   "url": "https://github.com/Kunj157/reprise/pull/7"
+  },
+  {
+   "text": "Pull request with the faulty release, blocked",
+   "url": "https://github.com/Kunj157/reprise/pull/8"
+  }
  ]
 }
