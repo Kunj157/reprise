@@ -67,5 +67,7 @@ def triage(settings: Settings) -> int:
             with tempfile.TemporaryDirectory() as folder:
                 file = Path(folder) / "recording.mcap"
                 store.fetch(key_of(row), file)
-                sort_in(connection, row["id"], inspect(file, row["size"], row["sha256"]))
+                sort_in(
+                    connection, row["id"], inspect(file, row["size"], row["sha256"]), bool(row["rebuild_of"])
+                )
     return len(rows)

@@ -22,6 +22,8 @@ class Settings:
     part_bytes: int = 8 * MEGABYTE
     """S3 takes no part below 5 MB, apart from the last one."""
     link_seconds: int = 3600
+    web: str | None = None
+    """Folder with the built web app."""
 
 
 def from_environment() -> Settings:
@@ -40,4 +42,5 @@ def from_environment() -> Settings:
         store_secret=need("REPRISE_STORE_SECRET"),
         bucket=os.environ.get("REPRISE_BUCKET") or "recordings",
         read_token=need("REPRISE_READ_TOKEN"),
+        web=os.environ.get("REPRISE_WEB") or None,
     )

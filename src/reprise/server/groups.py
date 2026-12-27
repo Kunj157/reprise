@@ -12,13 +12,16 @@ NEAR = 1.0  # metres
 LOCK = 7_377_474  # two new failures of the same kind must not make two groups
 
 
-def sort_in(connection: Connection[DictRow], recording: UUID, facts: Facts) -> None:
-    """Save what the triage found, and give the recording its group. A drive without a failure gets none."""
+def sort_in(connection: Connection[DictRow], recording: UUID, facts: Facts, rebuilt: bool = False) -> None:
+    """Save what the triage found, and give the recording its group.
+
+    A drive without a failure gets none. A rebuilt drive neither, because it is no new failure.
+    """
     finding, step = facts.finding, facts.end.failed_step
     spot = finding.place
     x, y = (spot.x, spot.y) if spot else (None, None)
     group = None
-    if finding.kind is not Kind.NONE:
+    if finding.kind is not Kind.NONE and not rebuilt:
         connection.execute("SELECT pg_advisory_xact_lock(%s)", (LOCK,))
         values = {"kind": finding.kind, "step": step, "map": facts.map, "x": x, "y": y, "near": NEAR}
         same = """SELECT id FROM groups WHERE kind = %(kind)s AND map = %(map)s

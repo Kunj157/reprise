@@ -1036,6 +1036,7 @@ server = [
     { name = "boto3" },
     { name = "fastapi" },
     { name = "psycopg", extra = ["binary", "pool"] },
+    { name = "rerun-sdk" },
     { name = "uvicorn" },
 ]
 view = [
@@ -1059,6 +1060,7 @@ requires-dist = [
     { name = "mcap-ros2-support", specifier = ">=0.5.5" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "psycopg", extras = ["binary", "pool"], marker = "extra == 'server'", specifier = ">=3.2" },
+    { name = "rerun-sdk", marker = "extra == 'server'", specifier = ">=0.47,<0.48" },
     { name = "rerun-sdk", marker = "extra == 'view'", specifier = ">=0.47,<0.48" },
     { name = "scipy", specifier = ">=1.18.1" },
     { name = "uvicorn", marker = "extra == 'server'", specifier = ">=0.35" },

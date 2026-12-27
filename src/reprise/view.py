@@ -14,6 +14,7 @@ from reprise.rebuild import rebuild
 from reprise.recording import Recording, RecordingError, Scan
 from reprise.signature import STEPS, SUCCEEDED, end_of
 
+VERSION = 1  # change it when the look changes, so that a server makes new files
 APPLICATION = "reprise"
 TIMELINE = "drive"  # seconds since the goal
 STEP = 0.1  # seconds between two positions of the robot
