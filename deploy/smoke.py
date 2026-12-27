@@ -1,4 +1,4 @@
-"""Send one recording to a running server as a robot would: smoke.py SERVER ROBOT_TOKEN READ_TOKEN FILE.mcap"""
+"""Send one recording to a running server as a robot would: smoke.py SERVER ROBOT_TOKEN READ_TOKEN FILE"""
 
 import hashlib
 import json
