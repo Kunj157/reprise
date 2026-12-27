@@ -25,6 +25,7 @@ def scans(recording: Recording, lateness: list[float]) -> None:
     for number, late in enumerate(lateness):
         time = number / 5
         recording.scans.append(Scan(time, time + late, np.array([1.0]), 0.0, 0.1, 20.0))
+    recording.end = max(scan.arrival for scan in recording.scans) + 0.1
 
 
 def test_a_jump_is_found_with_its_place_and_its_size() -> None:
@@ -70,13 +71,38 @@ def test_late_scans_are_found_with_their_delay() -> None:
         [0.05] * 40,
         [0.05] * 20 + [0.9] * 4 + [0.05] * 16,
         [0.05, 0.25] * 20,
-        [0.05] * 38 + [0.9] * 2,
+        [0.9] * 6 + [0.05] * 34,
         [2.0] * 3,
     ],
 )
 def test_normal_scans_are_no_fault(lateness: list[float]) -> None:
     recording = driving()
     scans(recording, lateness)
+    assert late_scan(recording) == []
+
+
+def test_two_late_scans_after_a_pause_are_enough() -> None:
+    recording = driving(4.5)
+    scans(recording, [0.05] * 20 + [0.95] * 2)
+    [found] = late_scan(recording)
+    assert isinstance(found.fault, LateScan)
+    assert found.fault.delay == pytest.approx(0.9)
+
+
+def test_a_silent_scanner_is_late_by_its_silence() -> None:
+    recording = driving(5.0)
+    scans(recording, [0.05] * 20)
+    recording.end = 6.85
+    [found] = late_scan(recording)
+    assert isinstance(found.fault, LateScan)
+    assert found.fault.delay == pytest.approx(3.0)
+    assert found.time == pytest.approx(4.0)
+
+
+def test_silence_after_the_result_is_no_fault() -> None:
+    recording = driving(3.9)
+    scans(recording, [0.05] * 20)
+    recording.end = 6.0
     assert late_scan(recording) == []
 
 
