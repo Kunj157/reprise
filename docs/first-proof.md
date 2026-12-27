@@ -209,6 +209,24 @@ The recordings of run 1 showed a fault in step 7 of the rebuild. The scenario st
 
 The positions of run 1 helped to find this fault, so they are development data now. Run 2 uses ten new positions from `draw_positions.py` with the seed 2, in the same ranges. They were drawn before any drive with the new trigger had ended. The limits did not change.
 
+### How well an original drive repeats itself
+
+A push of a text started the pairs of run 1 a second time with the old code ([run 52036302203](https://github.com/Kunj157/reprise/actions/runs/52036302203)). That was not planned. This time all limits passed. The new trigger also drove these positions once, as a rehearsal ([run 52036501703](https://github.com/Kunj157/reprise/actions/runs/52036501703)), and passed. Neither of them counts as a proof, because the positions were not new.
+
+Together there are three original drives for each position. So it is possible to compare the original with itself:
+
+| Same end | Closed | Narrow |
+|---|---|---|
+| Original drive and another original drive of the same world | 23 of 30 | 26 of 30 |
+| Original drive and its rebuilt drive, old trigger | 16 of 20 | 19 of 20 |
+| Original drive and its rebuilt drive, new trigger | 8 of 10 | 9 of 10 |
+
+- The rebuilt drives agree with their originals about as often as the originals agree with each other.
+- All differences are in the place of the failure. The result and the failed step were always the same. Nav2 searches for a path once per second, and one search earlier or later moves the place by about 0.5 m.
+- The limit of 8 of 10 is close to this spread. A perfect rebuild can miss it by chance. The new trigger corrects a real fault, but these numbers do not show that it raises the score.
+
+This was written before run 2 started. The limits stay as they are for run 2. Run 2 happens once, and its result counts.
+
 ## Not part of this proof
 
 The C++ recorder, the minimizer, the backend, the web app, localization failures, moving people and real robots.
