@@ -149,13 +149,26 @@ addEventListener("resize", show);
 
 async function results() {
   const proof = await (await fetch("data/proof.json")).json();
-  const body = document.querySelector("#proof-table tbody");
-  for (const check of proof.checks) {
+  const [head, body] = document.querySelectorAll("#proof-table thead, #proof-table tbody");
+  const titles = head.insertRow();
+  const title = (content) => {
+    const cell = document.createElement("th");
+    cell.append(content);
+    titles.append(cell);
+  };
+  title("Check");
+  for (const { run, link } of proof.runs) title(Object.assign(document.createElement("a"), { href: link, textContent: `Run ${run}` }));
+  title("Limit");
+  proof.runs[0].checks.forEach((check, number) => {
     const row = body.insertRow();
-    row.classList.toggle("failed", !check.passed);
-    for (const text of [check.name, check.result, check.limit]) row.insertCell().textContent = text;
-  }
-  element("proof-note").textContent = proof.note;
+    row.insertCell().textContent = check.name;
+    for (const { checks } of proof.runs) {
+      const cell = row.insertCell(), { result, passed } = checks[number];
+      cell.classList.toggle("failed", !passed);
+      cell.textContent = passed ? result : `${result}, failed`;
+    }
+    row.insertCell().textContent = check.limit;
+  });
   const gate = await (await fetch("data/gate.json")).json();
   for (const text of gate.text) {
     const line = document.createElement("p");

@@ -78,9 +78,9 @@ h3 { font-size: 16px; line-height: 24px; font-weight: 500; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
 th { text-align: left; font-weight: 500; color: var(--muted); }
 th, td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-td:nth-child(2), td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
-td:nth-child(3) { color: var(--muted); }
-tr.failed td:nth-child(2) { color: var(--laser); font-weight: 500; }
+td { font-variant-numeric: tabular-nums; }
+td:last-child { color: var(--muted); }
+td.failed { color: var(--laser); font-weight: 500; }
 .note { margin-top: 16px; font-size: 14px; line-height: 20px; }
 #gate-text > * + * { margin-top: 16px; }
 
