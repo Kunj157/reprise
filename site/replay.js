@@ -1,8 +1,6 @@
-const LEFT = -1.3, TOP = 2.3, WIDTH = 8.6; // metres that a floor plan shows
-const ROBOT = 0.22; // radius in metres
+import { look, makeCamera, makeRenderer, orbit, THREE, World } from "./stage.js";
+
 const PAUSE_AT_END = 2.5; // seconds
-const color = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const INK = color("--ink"), LASER = color("--laser"), MUTED = color("--muted");
 
 const STORY = {
   closed: "A box fills the door. The robot finds no path, tries its recovery actions and gives up. In the rebuild, the search fails one second later.",
@@ -19,86 +17,27 @@ let data = null, time = 0, playing = !matchMedia("(prefers-reduced-motion: reduc
 
 const length = () => Math.max(...sides.map((side) => data[side].seconds));
 
+const views = {};
+const turned = { angle: Math.PI + 0.75, up: 0.8 };
+
 function draw(side) {
-  const canvas = element(side), drive = data[side], pen = canvas.getContext("2d");
-  const ratio = devicePixelRatio || 1, width = Math.round(canvas.clientWidth * ratio), height = Math.round(canvas.clientHeight * ratio);
-  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
-  const scale = width / WIDTH;
-  pen.setTransform(1, 0, 0, 1, 0, 0);
-  pen.clearRect(0, 0, width, height);
-  pen.setTransform(scale, 0, 0, -scale, -LEFT * scale, TOP * scale);
-
-  const now = Math.min(time, drive.seconds);
-  let index = drive.frames.findLastIndex((frame) => frame.t <= now);
-  if (index < 0) index = 0;
-  const frame = drive.frames[index], next = drive.frames[index + 1];
-
-  pen.fillStyle = INK;
-  for (const wall of drive.walls) box(pen, wall, "fill");
-  if (drive.box && now >= drive.box_seen) {
-    pen.globalAlpha = 0.12;
-    pen.fillStyle = LASER;
-    box(pen, drive.box, "fill");
-    pen.globalAlpha = 1;
-    pen.strokeStyle = LASER;
-    pen.lineWidth = 0.025;
-    box(pen, drive.box, "stroke");
+  const view = views[side], drive = data[side], canvas = view.canvas;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (view.width !== width || view.height !== height) {
+    view.renderer.setSize(width, height, false);
+    Object.assign(view, { width, height });
   }
-
-  pen.fillStyle = LASER;
-  for (let i = 0; i < frame.scan.length; i += 2) {
-    pen.beginPath();
-    pen.arc(frame.scan[i] / 100, frame.scan[i + 1] / 100, 0.024, 0, 7);
-    pen.fill();
-  }
-
-  pen.strokeStyle = MUTED;
-  pen.lineWidth = 0.02;
-  pen.beginPath();
-  for (const past of drive.frames.slice(0, index + 1)) pen.lineTo(past.pose[0], past.pose[1]);
-  pen.stroke();
-
-  const [x, y] = drive.goal;
-  pen.strokeStyle = INK;
-  pen.beginPath();
-  pen.arc(x, y, 0.1, 0, 7);
-  pen.moveTo(x + 0.03, y);
-  pen.arc(x, y, 0.03, 0, 7);
-  pen.stroke();
-
-  if (drive.failure && now >= drive.failure.t) {
-    const [fx, fy] = drive.failure.place;
-    pen.strokeStyle = LASER;
-    pen.lineWidth = 0.05;
-    pen.beginPath();
-    pen.moveTo(fx - 0.13, fy - 0.13); pen.lineTo(fx + 0.13, fy + 0.13);
-    pen.moveTo(fx + 0.13, fy - 0.13); pen.lineTo(fx - 0.13, fy + 0.13);
-    pen.stroke();
-  }
-
-  const part = next ? (now - frame.t) / (next.t - frame.t) : 0;
-  const to = next ? next.pose : frame.pose;
-  const turn = Math.atan2(Math.sin(to[2] - frame.pose[2]), Math.cos(to[2] - frame.pose[2]));
-  const robot = [frame.pose[0] + part * (to[0] - frame.pose[0]), frame.pose[1] + part * (to[1] - frame.pose[1]), frame.pose[2] + part * turn];
-  pen.strokeStyle = INK;
-  pen.lineWidth = 0.035;
-  pen.beginPath();
-  pen.arc(robot[0], robot[1], ROBOT, 0, 7);
-  pen.moveTo(robot[0], robot[1]);
-  pen.lineTo(robot[0] + ROBOT * Math.cos(robot[2]), robot[1] + ROBOT * Math.sin(robot[2]));
-  pen.stroke();
+  const world = (view.worlds[wanted] ??= new World([drive]));
+  world.update(time);
+  world.aim(3, 0);
+  view.camera.aspect = width / height;
+  look(view.camera, orbit(3, 0, 0, 10.8, turned.angle, turned.up), new THREE.Vector3(3, 0, -0.35));
+  view.camera.updateProjectionMatrix();
+  view.renderer.render(world.scene, view.camera);
 
   const label = element(`end-${side}`), ended = time >= drive.seconds;
   label.classList.toggle("failed", ended && drive.result !== "succeeded");
   label.textContent = !ended ? "Driving" : drive.result === "succeeded" ? `Goal, ${drive.seconds.toFixed(1)} s` : `Gave up, ${drive.seconds.toFixed(1)} s`;
-}
-
-function box(pen, [x, y, yaw, along, across], how) {
-  pen.save();
-  pen.translate(x, y);
-  pen.rotate(yaw);
-  pen[`${how}Rect`](-along / 2, -across / 2, along, across);
-  pen.restore();
 }
 
 function show() {
@@ -118,7 +57,7 @@ function setPlaying(value) {
 function tick(stamp) {
   const passed = Math.min((stamp - last) / 1000, 0.1);
   last = stamp;
-  if (playing && data) {
+  if (playing && data && seen) {
     time += passed;
     if (time > length() + PAUSE_AT_END) time = 0;
     show();
@@ -181,7 +120,34 @@ async function results() {
   element("gate-text").append(links);
 }
 
-setPlaying(playing);
-choose("closed");
+// Both views turn together, so they stay comparable.
+function turn(across, along) {
+  turned.angle -= across;
+  turned.up = Math.min(Math.max(turned.up + along, 0.25), 1.5);
+  if (!playing) show();
+}
+let seen = false;
+function start() {
+  for (const side of sides) {
+    const canvas = element(side);
+    views[side] = { canvas, renderer: makeRenderer(canvas, Math.min(devicePixelRatio, 1.5)), camera: makeCamera(34), worlds: {} };
+    canvas.addEventListener("pointerdown", (event) => canvas.setPointerCapture(event.pointerId));
+    canvas.addEventListener("pointermove", (event) => {
+      if (canvas.hasPointerCapture(event.pointerId)) turn(event.movementX * 0.008, event.pointerType === "mouse" ? event.movementY * 0.006 : 0);
+    });
+  }
+  setPlaying(playing);
+  choose("closed");
+  requestAnimationFrame(tick);
+}
 results();
-requestAnimationFrame(tick);
+new IntersectionObserver(([entry], watcher) => {
+  if (!entry.isIntersecting) return;
+  watcher.disconnect();
+  try { start(); } catch (error) {
+    element("replay").classList.add("no-view");
+    element("story").textContent = "This browser cannot show 3D. The film shows a similar drive.";
+    console.warn(error);
+  }
+}, { rootMargin: "400px" }).observe(element("replay"));
+new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }).observe(document.querySelector(".twins"));
