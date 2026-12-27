@@ -1,10 +1,11 @@
 name: First proof
 
-# Forty originals, their rebuilds and the report. It runs when a pull request changes the proof.
+# Forty originals, their rebuilds and the report. It starts when a pull request gets the label "proof",
+# so that a change of a text does not repeat it.
 on:
   pull_request:
     branches: [dev]
-    paths: [experiments/blocked_door/**, .github/workflows/proof.yml]
+    types: [labeled]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +18,7 @@ concurrency:
 jobs:
   positions:
     name: Read the positions
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'proof'
     runs-on: ubuntu-latest
     outputs:
       positions: ${{ steps.read.outputs.positions }}
@@ -53,8 +55,8 @@ jobs:
 
   report:
     name: Report
-    needs: pair
-    if: ${{ !cancelled() }}
+    needs: [positions, pair]
+    if: ${{ !cancelled() && needs.positions.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

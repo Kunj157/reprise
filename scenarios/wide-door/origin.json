@@ -1,0 +1,37 @@
+{
+ "failure": {
+  "result": "aborted",
+  "failed_step": "path search",
+  "place": {
+   "x": 1.5715331244136441,
+   "y": 0.04119844859141315,
+   "yaw": 0.2968064957280586
+  }
+ },
+ "steps": [
+  {
+   "what": "leave out a box",
+   "kept": false
+  },
+  {
+   "what": "put the box there from the start",
+   "kept": true
+  },
+  {
+   "what": "start at (1.57, 0.04)",
+   "kept": true
+  },
+  {
+   "what": "cut 0.26 m from the length of a box",
+   "kept": true
+  },
+  {
+   "what": "cut 0.13 m from the length of a box",
+   "kept": true
+  },
+  {
+   "what": "cut 0.16 m from the width of a box",
+   "kept": true
+  }
+ ]
+}
