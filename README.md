@@ -104,7 +104,7 @@ The first rollout has no release before it. If the server takes it back, it answ
 
 A robot that is switched off holds its stage. `POST /rollouts/ID/stop` takes a release back by hand. For a computer that only sends rebuilt drives, use `add-robot NAME --no-releases`.
 
-`experiments/fleet/run.sh runs/fleet` shows this with eight simulated robots. Each drive runs in the simulator. A good release reaches all of them. A faulty release passes a gate that knows only a free way, fails on the first robot and comes back.
+`experiments/fleet/run.sh runs/fleet` shows this with eight simulated robots. Each drive runs in the simulator. A good release reaches all of them. A faulty release passes a gate that knows only a free way, fails on the first robot and comes back. [This is the run on GitHub](https://github.com/Kunj157/reprise/actions/runs/52096018566).
 
 The server speaks plain HTTP. Put a proxy with TLS in front of it before robots use it over an open network.
 
