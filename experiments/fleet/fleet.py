@@ -1,4 +1,6 @@
-"""A fleet of simulated robots that take their release from the server: fleet.py SERVER SCENARIO RELEASE SETTINGS GATE WORK
+"""A fleet of simulated robots that take their release from the server.
+
+fleet.py SERVER SCENARIO RELEASE SETTINGS GATE WORK
 
 It starts a rollout of the release. Then the robots drive in turn, and each drive runs in the simulator. No
 result is invented. A robot asks for its release before each drive and reports the end of the drive.
