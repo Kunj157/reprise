@@ -54,8 +54,9 @@ def late_scan(recording: Recording) -> list[Found]:
     if begin is None or end is None or len(scans) < 2 * LATE_SCANS:
         return []
     lateness = [scan.arrival - scan.time for scan in scans]
-    # The first scans can be slow while all programs start, so the fastest one shows the usual way.
-    usual = min(lateness)
+    # The first scans can be slow while all programs start, and a single one can have a wrong clock. So a fast
+    # scan, but not the fastest one, shows the usual way.
+    usual = sorted(lateness)[len(lateness) // 10]
     first = len(scans)
     while first > 0 and lateness[first - 1] > usual + LATE:
         first -= 1
