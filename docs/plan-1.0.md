@@ -17,7 +17,21 @@ Each part is one release. A part is done only when its check runs on GitHub and 
 
 A sequential probability ratio test compares two robots, a good one and a bad one, and stops as soon as the drives fit clearly to one of them. Both kinds of error have a limit of 5 %.
 
-The two rates come from a measurement, not from a guess: 30 drives of the stored scenario with the good release and 30 with the faulty one. A table of all possible results gives the true error rates of the rule.
+[A measurement](https://github.com/Kunj157/reprise/actions/runs/52083528884) on 2026-12-27 drove the stored scenario 30 times with each release. The good one reached the goal 30 times, the faulty one never. So a good release reaches it in at least 90 % of its drives (one-sided bound, 95 % confidence). The rule uses 95 % for a good release.
+
+The rate of a bad release is a choice: 50 %. A fault that shows more often than that is caught. The faulty release of the measurement is far below it.
+
+The rule stops after 10 drives. All possible orders of goals and failures give its exact results:
+
+| The release reaches the goal in | Passes | Blocked | Not enough evidence |
+|---|---|---|---|
+| 100 % of its drives | 100 % | 0 % | 0 % |
+| 95 % | 93 % | 2 % | 5 % |
+| 80 % | 46 % | 30 % | 24 % |
+| 50 % | 4 % | 91 % | 5 % |
+| 0 % | 0 % | 100 % | 0 % |
+
+So a fault that shows in one of five drives still passes about every second time.
 
 If the drives do not decide, or if the simulation breaks, the result is "not enough evidence". It does not let the release out.
 

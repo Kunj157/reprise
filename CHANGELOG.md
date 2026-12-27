@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-27
+
+### Added
+
+- The gate has a third result, "not enough evidence". It does not let the release out.
+- `reprise gate --runs N` drives each scenario N times and only counts the goals, for measurements. `--only NAME` drives one scenario.
+- The plan for the way to version 1.0.
+
+### Changed
+
+- The gate drives until the result is clear, up to 10 times, instead of 3 times. The rule and its exact error rates are in the plan.
+- A broken simulation in one scenario no longer stops the other scenarios.
+- GitHub runs one job for each scenario.
+- The page shows the new sign in its header.
+
 ## [0.3.1] - 2026-12-27
 
 ### Changed
