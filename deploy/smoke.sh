@@ -33,3 +33,5 @@ python3 deploy/smoke.py http://127.0.0.1:8463 "$token" "$REPRISE_READ_TOKEN" "$w
 "${compose[@]}" up -d --wait server > /dev/null 2>&1
 curl -fsS -H "Authorization: Bearer $REPRISE_READ_TOKEN" http://127.0.0.1:8463/recordings | grep -q '"state":"stored"'
 echo "Still there after a restart."
+curl -fsS http://127.0.0.1:8463/app/ | grep -q '<div id="root">'
+echo "The web app is in the container."
