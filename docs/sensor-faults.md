@@ -23,17 +23,17 @@ Each case has 10 runs with new values from `draw_cases.py`.
 |---|---|---|
 | Late | Scans 1.0 s to 2.0 s late | Both fail in the same way |
 | Slow | Scans 0.4 s to 0.5 s late | Both reach the goal |
-| Shift | Jump of 1.7 m to 1.9 m to one side, and up to 0.5 m forward or back | Both fail in the same way |
+| Shift | Jump of 1.62 m to 1.72 m to the left, and up to 0.5 m forward or back | Both fail in the same way |
 | Turn | Jump of 1.2 rad to 1.9 rad in place | Both fail in the same way |
 | Clear | None | No fault found, and both reach the goal |
 
 The world, the map and the goal are those of the first proof. The fault begins between x = 0.8 m and x = 1.6 m, before the door.
 
-The cases of the final runs are in [cases.json](../experiments/sensor_faults/cases.json), drawn with the seed 2027. The trial runs used the seeds 7, 11 and 12, so no final case was seen before.
+The cases of the final runs are in [cases.json](../experiments/sensor_faults/cases.json), drawn with the seed 2027. The trial runs used the seeds 7 and 11 to 14, so no final case was seen before.
 
 The rules for an honest result and for the same failure are those of the [first proof](first-proof.md). There is one addition: Nav2 can also give up without a failed step, for example when it does not know its position any more. Then the place of the robot at the end counts.
 
-Trial runs on 2026-12-27 set these ranges. After a jump of more than about 1.6 m to the side, the path lies outside the small map around the robot, and Nav2 gives up at once.
+Trial runs on 2026-12-27 set these ranges. After a jump of more than about 1.5 m to the side, the path lies outside the small map around the robot, and Nav2 gives up at once. The jump must also end on free floor. Too near to a wall, the path search and the path following both fail, and chance decides which one is first.
 
 Other jumps have no clear result. After a jump of 1.0 m to the side or into a wall, the same drive failed one time and reached the goal another time. So they are not in the test. In these trials, the rebuild found the kind and the size of each jump, but the drive ended in the same way in only 6 of 10 pairs.
 

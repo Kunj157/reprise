@@ -24,7 +24,7 @@ def main() -> None:
             "slow": {"kind": "late scan", "delay": between(0.4, 0.5)},
             "shift": {
                 "kind": "jump",
-                "offset": {"x": between(-0.5, 0.5), "y": side * between(1.7, 1.9), "yaw": 0.0},
+                "offset": {"x": between(-0.5, 0.5), "y": between(1.62, 1.72), "yaw": 0.0},
             },
             "turn": {"kind": "jump", "offset": {"x": 0.0, "y": 0.0, "yaw": side * between(1.2, 1.9)}},
         }
