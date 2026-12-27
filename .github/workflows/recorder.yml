@@ -1,0 +1,58 @@
+name: Recorder
+
+on:
+  pull_request:
+    branches: [dev, main]
+    paths: [recorder/**, experiments/recorder/**, .github/workflows/recorder.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recorder-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recorder:
+    name: Record a ${{ matrix.case }} door
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [closed, clear]
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - name: Drive with both recordings
+        run: |
+          uv run -q python experiments/blocked_door/original.py ${{ matrix.case }} runs/world
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/reprise" "$(cat sim/image.txt)" \
+            experiments/recorder/drive.sh runs/world/drive.osc runs/recorder
+      - name: Compare
+        shell: bash
+        run: uv run -q python experiments/recorder/compare.py runs/recorder | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: recorder-${{ matrix.case }}
+          path: |
+            runs/recorder
+            runs/recorder-failures
+            runs/recorder-build/*.txt
+          retention-days: 14
+
+  rare:
+    name: Rare cases
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the recorder and play a robot
+        run: >
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/reprise" "$(cat sim/image.txt)" bash -c
+          "source /opt/ros/jazzy/setup.bash &&
+          colcon --log-base runs/log build --base-paths recorder --build-base runs/build --install-base runs/install &&
+          source runs/install/setup.bash &&
+          python3 experiments/recorder/node_test.py runs/rare runs/install"

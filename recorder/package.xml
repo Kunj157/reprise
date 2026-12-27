@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>reprise_recorder</name>
+  <version>0.2.0</version>
+  <description>Writes the recording of a drive when its goal fails</description>
+  <maintainer email="Kunj157@users.noreply.github.com">Kunj157</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>action_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>rosbag2_cpp</depend>
+  <depend>rosbag2_storage</depend>
+  <depend>std_msgs</depend>
+  <depend>tf2_msgs</depend>
+  <exec_depend>rosbag2_storage_mcap</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
