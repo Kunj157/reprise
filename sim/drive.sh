@@ -17,6 +17,7 @@ set -u
 # Gazebo names its message group after the user. A user number without a name gives each program its own
 # group, and then the programs do not find each other.
 export GZ_PARTITION=reprise
+export GZ_SIM_RESOURCE_PATH=/opt/ros/jazzy/share
 
 (gz topic -e -t /stats > "$out/stats.txt" 2>/dev/null || true) &
 stats=$!
@@ -36,6 +37,12 @@ elif grep -Eq '^ +message_count: 0$' <<< "$metadata"; then
 fi
 if [ "$recording" != complete ] && [ "$result" = 0 ]; then
   result=1
+fi
+
+# The settings of Nav2 belong to the recording.
+settings=$(dirname "$scenario")/nav2.yaml
+if [ "$recording" != missing ] && [ -f "$settings" ]; then
+  cp "$settings" "$out"/rosbag2_*/
 fi
 
 # Simulated time divided by real time, from the first to the last sample.
