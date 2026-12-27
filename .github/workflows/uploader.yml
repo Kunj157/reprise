@@ -1,0 +1,35 @@
+name: Uploader
+
+on:
+  pull_request:
+    branches: [dev, main]
+    paths: [uploader/**, src/reprise/server/**, deploy/**, tests/server/**, .github/workflows/uploader.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uploader-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  uploader:
+    name: Upload over a network that breaks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - run: sudo apt-get update -qq && sudo apt-get install -qq libcurl4-openssl-dev libssl-dev nlohmann-json3-dev
+      - run: cmake -S uploader -B build && cmake --build build -j && ctest --test-dir build --output-on-failure
+      - run: UPLOADER="$PWD/build/reprise-uploader" deploy/test.sh -rs
+
+  container:
+    name: Build the container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t uploader uploader
+      # 2 says that the options are missing, so the program itself starts.
+      - run: docker run --rm uploader || [ $? = 2 ]

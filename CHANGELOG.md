@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-27
+
+### Added
+
+- `reprise-uploader`, a C++ program for the robot, sends the recordings of the recorder to the server. After a network loss or a restart, it sends only the parts that are missing.
+- A test on GitHub cuts the network and kills the program during an upload. The file must arrive complete and one time.
+
 ## [0.5.0] - 2026-12-27
 
 ### Added
