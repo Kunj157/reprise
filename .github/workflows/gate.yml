@@ -6,6 +6,11 @@ on:
     branches: [dev, main]
     paths: [robot/**, scenarios/**, sim/**, src/reprise/**, .github/workflows/gate.yml]
   workflow_dispatch:
+    inputs:
+      measure:
+        description: Drive the stored scenarios 30 times with a good and a faulty release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +22,7 @@ concurrency:
 jobs:
   gate:
     name: Release gate
+    if: ${{ !inputs.measure }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -31,3 +37,35 @@ jobs:
           name: gate
           path: runs/gate
           retention-days: 14
+
+  # How often does each release reach the goal? The rule of the gate needs these two rates.
+  measure:
+    name: Measure ${{ matrix.release }} ${{ matrix.part }}
+    if: ${{ inputs.measure }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        release: [good, faulty]
+        part: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - name: Drive
+        shell: bash
+        run: |
+          mkdir -p runs
+          radius=${{ matrix.release == 'good' && '0.22' || '0.32' }}
+          sed "s/robot_radius: 0.22/robot_radius: $radius/" robot/nav2.yaml > runs/release.yaml
+          [ "$(grep -c "robot_radius: $radius" runs/release.yaml)" = 2 ]
+          result=0
+          uv run -q reprise gate scenarios runs/release.yaml --work runs/gate --runs 6 > runs/table.md || result=$?
+          tee -a "$GITHUB_STEP_SUMMARY" < runs/table.md
+          # 1 says that a drive failed. That is a result here, not an error.
+          [ "$result" -le 1 ]
+      - uses: actions/upload-artifact@v7
+        with:
+          name: measure-${{ matrix.release }}-${{ matrix.part }}
+          path: runs/table.md
+          retention-days: 90
