@@ -26,6 +26,8 @@ def judge(case: str, result: dict[str, Any]) -> dict[str, bool]:
 
 def report(results: dict[str, dict[str, Any]], runs: int) -> tuple[str, bool]:
     """Runs that are missing count as bad, because `runs` is fixed."""
+    if runs < 1:
+        raise ValueError("A report about no runs would always pass.")
     judged = {name: judge(name.rsplit("-", 1)[0], result) for name, result in results.items()}
     lines = ["| Case | Original as expected | Fault found | Rebuilt drive ends in the same way | |"]
     lines += ["|---|---|---|---|---|"]
