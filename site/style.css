@@ -70,6 +70,8 @@ figcaption { white-space: nowrap; display: flex; justify-content: space-between;
 h2 { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
 h3 { font-size: 16px; line-height: 24px; font-weight: 500; }
 .split p { max-width: 68ch; color: var(--second); }
+.shot { display: block; margin-top: 24px; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line, rgb(241 239 232 / 0.1)); border-radius: 12px; }
 .split p + p { margin-top: 16px; }
 .steps { list-style: none; padding: 0; margin-top: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; }
 .steps p { margin-top: 4px; font-size: 15px; line-height: 22px; }
