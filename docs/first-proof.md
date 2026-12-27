@@ -227,6 +227,77 @@ Together there are three original drives for each position. So it is possible to
 
 This was written before run 2 started. The limits stay as they are for run 2. Run 2 happens once, and its result counts.
 
+### Run 2: passed
+
+[Run 52037295284](https://github.com/Kunj157/reprise/actions/runs/52037295284) on 2026-12-27, 40 pairs at new positions, with the new trigger and the same limits. All limits were met.
+
+| Check | Result | Limit | |
+|---|---|---|---|
+| closed: original as expected | 10 of 10 | at least 9 | pass |
+| narrow: original as expected | 10 of 10 | at least 9 | pass |
+| wide: original as expected | 10 of 10 | at least 9 | pass |
+| clear: original as expected | 10 of 10 | at least 9 | pass |
+| closed: rebuilt drive ends in the same way | 9 of 10 | at least 8 | pass |
+| narrow: rebuilt drive ends in the same way | 9 of 10 | at least 8 | pass |
+| wide: rebuilt drive ends in the same way | 10 of 10 | at least 8 | pass |
+| clear: rebuilt drive ends in the same way | 10 of 10 | at least 8 | pass |
+| closed: free way without the box | 10 of 10 | at least 9 | pass |
+| box: position of the visible face | 30 of 30, worst 0.026 m | all, 0.10 m | pass |
+| box: visible width | 30 of 30, worst 0.048 m | all, 0.10 m | pass |
+
+What these numbers do not hide:
+
+- In 6 of the 18 closed and narrow pairs that count as the same, the places are 0.3 to 0.5 m apart. That is one path search of Nav2. The limit of 0.5 m allows it only just.
+- In 2 of 10 wide pairs, the rebuilt drive reached the goal after one failed step on the way. Their original drives had no failed step.
+- The spread of the simulator is as large as described above. A third run could miss a limit by chance.
+
+<details><summary>All 40 pairs</summary>
+
+| Case | Run | Original | Rebuilt | Boxes | Face error | Width error | Without the box |
+|---|---|---|---|---|---|---|---|
+| closed | 1 | aborted, path search at (1.20, 0.04) | aborted, path search at (1.62, 0.05) | 1 | 0.019 | 0.042 | goal |
+| closed | 2 | aborted, path search at (1.20, -0.00) | aborted, path search at (1.13, 0.03) | 1 | 0.022 | 0.041 | goal |
+| closed | 3 | aborted, path search at (1.16, 0.02) | aborted, path search at (1.11, 0.05) | 1 | 0.021 | 0.035 | goal |
+| closed | 4 | aborted, path search at (1.18, 0.02) | aborted, path search at (1.20, 0.03) | 1 | 0.019 | 0.042 | goal |
+| closed | 5 | aborted, path search at (1.65, 0.02) | aborted, path search at (1.62, -0.00) | 1 | 0.02 | 0.041 | goal |
+| closed | 6 | aborted, path search at (0.70, 0.01) | aborted, path search at (1.16, 0.01) | 1 | 0.02 | 0.039 | goal |
+| closed | 7 | aborted, path search at (1.20, 0.02) | aborted, path search at (1.16, 0.00) | 1 | 0.021 | 0.042 | goal |
+| closed | 8 | aborted, path search at (1.17, 0.02) | aborted, path search at (1.61, 0.02) | 1 | 0.02 | 0.042 | goal |
+| closed | 9 | aborted, path search at (1.66, 0.04) | aborted, path search at (1.13, 0.02) | 1 | 0.022 | 0.042 | goal |
+| closed | 10 | aborted, path search at (1.17, 0.02) | aborted, path search at (1.18, 0.03) | 1 | 0.021 | 0.039 | goal |
+| narrow | 1 | aborted, path search at (1.63, 0.02) | aborted, path search at (1.62, -0.00) | 1 | 0.018 | 0.011 |  |
+| narrow | 2 | aborted, path search at (1.17, 0.02) | aborted, path search at (1.13, 0.01) | 1 | 0.02 | 0.03 |  |
+| narrow | 3 | aborted, path search at (1.67, 0.02) | aborted, path search at (1.61, 0.01) | 1 | 0.018 | 0.007 |  |
+| narrow | 4 | aborted, path search at (1.19, 0.01) | aborted, path search at (1.51, 0.23) | 1 | 0.02 | 0.048 |  |
+| narrow | 5 | aborted, path search at (1.62, 0.05) | aborted, path search at (1.13, 0.04) | 1 | 0.018 | 0.008 |  |
+| narrow | 6 | aborted, path search at (1.51, 0.09) | aborted, path search at (1.48, 0.03) | 1 | 0.022 | 0.045 |  |
+| narrow | 7 | aborted, path search at (1.21, 0.01) | aborted, path search at (1.15, 0.02) | 1 | 0.016 | 0.011 |  |
+| narrow | 8 | aborted, path search at (1.20, 0.03) | aborted, path search at (1.63, 0.00) | 1 | 0.02 | 0.046 |  |
+| narrow | 9 | aborted, path search at (1.64, 0.01) | aborted, path search at (1.14, 0.02) | 1 | 0.018 | 0.018 |  |
+| narrow | 10 | aborted, path search at (1.17, 0.04) | aborted, path search at (1.18, 0.01) | 1 | 0.019 | 0.046 |  |
+| wide | 1 | succeeded | succeeded, path search at (3.11, -0.14) | 1 | 0.016 | 0.005 |  |
+| wide | 2 | succeeded | succeeded | 1 | 0.022 | 0.005 |  |
+| wide | 3 | succeeded | succeeded | 1 | 0.022 | 0.005 |  |
+| wide | 4 | succeeded | succeeded | 1 | 0.026 | 0.01 |  |
+| wide | 5 | succeeded | succeeded, path following at (2.27, -0.04) | 1 | 0.017 | 0.012 |  |
+| wide | 6 | succeeded | succeeded | 1 | 0.019 | 0.003 |  |
+| wide | 7 | succeeded | succeeded | 1 | 0.017 | 0.005 |  |
+| wide | 8 | succeeded | succeeded | 1 | 0.022 | 0.012 |  |
+| wide | 9 | succeeded | succeeded | 1 | 0.016 | 0.008 |  |
+| wide | 10 | succeeded | succeeded | 1 | 0.026 | 0.012 |  |
+| clear | 1 | succeeded | succeeded | 0 |  |  |  |
+| clear | 2 | succeeded | succeeded | 0 |  |  |  |
+| clear | 3 | succeeded | succeeded | 0 |  |  |  |
+| clear | 4 | succeeded | succeeded | 0 |  |  |  |
+| clear | 5 | succeeded | succeeded | 0 |  |  |  |
+| clear | 6 | succeeded | succeeded | 0 |  |  |  |
+| clear | 7 | succeeded | succeeded | 0 |  |  |  |
+| clear | 8 | succeeded | succeeded | 0 |  |  |  |
+| clear | 9 | succeeded | succeeded | 0 |  |  |  |
+| clear | 10 | succeeded | succeeded | 0 |  |  |  |
+
+</details>
+
 ## Not part of this proof
 
 The C++ recorder, the minimizer, the backend, the web app, localization failures, moving people and real robots.
