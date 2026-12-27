@@ -1,0 +1,69 @@
+name: First proof
+
+# Forty originals, their rebuilds and the report. It starts when a pull request gets the label "proof",
+# so that a change of a text does not repeat it.
+on:
+  pull_request:
+    branches: [dev]
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proof-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  positions:
+    name: Read the positions
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'proof'
+    runs-on: ubuntu-latest
+    outputs:
+      positions: ${{ steps.read.outputs.positions }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        run: echo "positions=$(jq -c . experiments/blocked_door/positions.json)" >> "$GITHUB_OUTPUT"
+
+  pair:
+    name: ${{ matrix.case }} ${{ matrix.position.run }}
+    needs: positions
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [closed, narrow, wide, clear]
+        position: ${{ fromJson(needs.positions.outputs.positions) }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - name: Original, rebuild and rebuilt drive
+        env:
+          PAIR: runs/proof/${{ matrix.case }}-${{ matrix.position.run }}
+        run: >
+          experiments/blocked_door/pair.sh $(cat sim/image.txt) ${{ matrix.case }} ${{ matrix.position.side }}
+          ${{ matrix.position.shift }} ${{ matrix.position.appears_at }} "$PAIR"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: pair-${{ matrix.case }}-${{ matrix.position.run }}
+          path: runs/proof
+          retention-days: 30
+
+  report:
+    name: Report
+    needs: [positions, pair]
+    if: ${{ !cancelled() && needs.positions.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: pair-*
+          path: runs/proof
+          merge-multiple: true
+      - shell: bash
+        run: python3 experiments/blocked_door/report.py runs/proof | tee -a "$GITHUB_STEP_SUMMARY"
