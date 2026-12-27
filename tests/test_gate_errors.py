@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 
 FILE = Path(__file__).parent.parent / "experiments" / "gate_errors" / "report.py"
@@ -34,3 +35,11 @@ def test_the_upper_bound_is_exact() -> None:
     # The rule of three: no error in 30 cases still allows a rate of about 3 / 30.
     assert abs(errors.highest(0, 30) - 0.0950) < 0.001
     assert errors.highest(30, 30) == 1.0
+
+
+def test_a_block_that_is_not_complete_removes_its_release(tmp_path: Path) -> None:
+    for block, drives in ((1, 10), (2, 10), (3, 9)):
+        (tmp_path / f"4-{block}.json").write_text(json.dumps([{"result": "succeeded"}] * drives))
+    assert errors.read(tmp_path, 4) == []
+    (tmp_path / "4-3.json").write_text(json.dumps([{"result": "aborted"}] * 10))
+    assert errors.read(tmp_path, 4) == [True] * 20 + [False] * 10
