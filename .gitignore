@@ -21,3 +21,6 @@ __pycache__/
 .vscode/
 .DS_Store
 .playwright-mcp/
+/build/
+/install/
+/log/

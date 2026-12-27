@@ -1,0 +1,30 @@
+name: Whole chain
+
+# One failure goes from the recorder through the minimizer to the gate. It needs about 20 minutes, so it
+# starts when a pull request gets the label "chain".
+on:
+  pull_request:
+    branches: [dev]
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chain:
+    name: From a failure to a blocked release
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'chain'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - shell: bash
+        run: experiments/whole_chain/run.sh runs/chain | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: chain
+          path: runs/chain
+          retention-days: 14

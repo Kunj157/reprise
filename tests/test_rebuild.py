@@ -8,7 +8,7 @@ import pytest
 from reprise.drive import NEAR, SPAWN_TIME, Box
 from reprise.geometry import Pose
 from reprise.rebuild import rebuild, walls
-from reprise.recording import Grid, Recording, Scan, Track
+from reprise.recording import Grid, Recording, RecordingError, Scan, Track
 
 RESOLUTION = 0.05
 ANGLES = np.radians(np.arange(360))
@@ -174,6 +174,13 @@ def test_closes_a_hole_in_a_wall_and_the_edge_of_the_map() -> None:
     assert any(
         abs(box.pose.x - 0.5) <= box.length / 2 and abs(box.pose.y - 3.5) <= box.width / 2 for box in boxes
     )
+
+
+def test_a_recording_without_a_goal_is_refused() -> None:
+    recording = drive_past(None)
+    recording.goal = None
+    with pytest.raises(RecordingError, match="goal"):
+        rebuild(recording)
 
 
 def test_the_drive_keeps_its_start_and_goal() -> None:

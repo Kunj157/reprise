@@ -30,8 +30,8 @@ Limits of the rebuild today: one flat floor, a 2D laser scanner, obstacles with 
 `recorder` is a ROS 2 node in C++. It keeps the last moments in memory and writes a file only when a goal of Nav2 fails. Nav2 needs no change.
 
 ```bash
-# In a workspace that has this repository in its src folder
-colcon build --packages-select reprise_recorder
+# In this repository, on a computer with ROS 2 Jazzy
+colcon build --base-paths recorder
 source install/setup.bash
 ros2 run reprise_recorder recorder --ros-args -p folder:=/data/failures -p settings_file:=/path/to/nav2.yaml
 ```
@@ -42,7 +42,7 @@ ros2 run reprise_recorder recorder --ros-args -p folder:=/data/failures -p setti
 - `max_megabytes` limits the memory (200), and `min_free_megabytes` protects the disk (1000). `seconds_before` sets how much it keeps from before the goal (5).
 - `results` says which ends it saves. The default is only `aborted`.
 
-GitHub lets it run next to a full recording of the same drive and compares both.
+GitHub lets it run next to a full recording of the same drive and compares both. `experiments/whole_chain/run.sh runs/chain` sends one failure all the way: the recorder saves it, `minimize` cuts it, and the gate passes the good release and blocks the faulty one.
 
 ## Try it
 
