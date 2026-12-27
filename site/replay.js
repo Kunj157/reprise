@@ -5,9 +5,9 @@ const color = (name) => getComputedStyle(document.documentElement).getPropertyVa
 const INK = color("--ink"), LASER = color("--laser"), MUTED = color("--muted");
 
 const STORY = {
-  closed: "A box fills the door. The robot finds no path, tries its recovery actions and gives up.",
+  closed: "A box fills the door. The robot finds no path, tries its recovery actions and gives up. In the rebuild, the search fails one second later.",
   narrow: "The robot is 0.44 m wide, and the gap is one centimetre more. For the robot that is too little.",
-  wide: "The same box, 0.20 m shorter. The robot drives past it, in both worlds.",
+  wide: "The same box, 0.20 m shorter. The robot drives past it in both worlds. In the rebuild, one path search fails on the way.",
   clear: "No box. The rebuild must not invent one.",
 };
 
