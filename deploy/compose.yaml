@@ -21,6 +21,10 @@ services:
       AWS_SECRET_ACCESS_KEY: ${REPRISE_STORE_SECRET:?}
     volumes: [store:/data]
     ports: ["${REPRISE_STORE_BIND:-127.0.0.1}:${REPRISE_STORE_PORT:-8450}:8333"]
+    healthcheck:
+      test: [CMD, wget, -qO, /dev/null, "http://127.0.0.1:8333/healthz"]
+      interval: 2s
+      retries: 30
 
   server:
     build:
@@ -36,7 +40,7 @@ services:
     ports: ["${REPRISE_SERVER_BIND:-127.0.0.1}:${REPRISE_SERVER_PORT:-8451}:8000"]
     depends_on:
       database: {condition: service_healthy}
-      store: {condition: service_started}
+      store: {condition: service_healthy}
     restart: unless-stopped
 
 volumes:

@@ -27,6 +27,8 @@ A recording is a rosbag2 folder with MCAP files from a robot with Nav2. It holds
 
 Limits of the rebuild today: one flat floor, a 2D laser scanner, obstacles with the shape of a box, and obstacles that do not move after they appear.
 
+Two faults of the robot itself also come back in the rebuild: laser scans that arrive late, and a localization that jumps to a wrong place. [The plan and the results](docs/sensor-faults.md) show how exact this is.
+
 ## Record on the robot
 
 `recorder` is a ROS 2 node in C++. It keeps the last moments in memory and writes a file only when a goal of Nav2 fails. Nav2 needs no change.

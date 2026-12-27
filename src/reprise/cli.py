@@ -13,7 +13,7 @@ from reprise.evidence import Decision, Rule
 from reprise.minimize import minimize, route_to_failure
 from reprise.rebuild import rebuild
 from reprise.recording import Recording, RecordingError, read
-from reprise.signature import end_of
+from reprise.signature import DriveEnd, end_of
 from reprise.simulation import SimulationError, Simulator
 
 # 2 says that the command itself failed.
@@ -81,6 +81,10 @@ def _rebuild(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def _words(end: DriveEnd) -> str:
+    return f'"{end.result}, {end.failed_step or "no failed step"}"'
+
+
 def _minimize(arguments: argparse.Namespace) -> int:
     recording = read(arguments.recording)
     failure = end_of(recording)
@@ -90,17 +94,23 @@ def _minimize(arguments: argparse.Namespace) -> int:
     _save_map(recording, arguments.scenario)
     simulator = _simulator(arguments, arguments.recording / "nav2.yaml", arguments.scenario)
 
+    last = failure
+
     def still_fails(drive: Drive) -> bool:
+        nonlocal last
         # The place can change here, because a cut can move the start of the drive.
         for _ in range(arguments.runs):
-            end = simulator.run(drive)
-            if (end.result, end.failed_step) != (failure.result, failure.failed_step):
+            last = simulator.run(drive)
+            if (last.result, last.failed_step) != (failure.result, failure.failed_step):
                 return False
         return True
 
     whole = rebuild(recording)
     if not still_fails(whole):
-        raise RecordingError("The rebuilt drive does not repeat the failure, so it cannot be cut down.")
+        raise RecordingError(
+            "The rebuilt drive does not repeat the failure, so it cannot be cut down. "
+            f"The recording ends with {_words(failure)}, and the rebuilt drive with {_words(last)}."
+        )
     small, steps = minimize(whole, route_to_failure(recording), still_fails)
     (arguments.scenario / "drive.json").write_text(json.dumps(asdict(small), indent=1) + "\n")
     origin = {"failure": asdict(failure), "steps": [asdict(step) for step in steps]}

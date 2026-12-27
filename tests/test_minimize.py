@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from reprise.drive import Box, Drive, Obstacle
+from reprise.drive import Box, Drive, Jump, LateScan, Obstacle
 from reprise.geometry import Pose
 from reprise.minimize import minimize, shorter
 
@@ -60,3 +60,33 @@ def test_a_cut_moves_only_one_end(end: int) -> None:
     kept, moved = box.pose.y - end * 0.4, box.pose.y + end * 0.4
     assert cut.pose.y - end * cut.width / 2 == pytest.approx(kept)
     assert cut.pose.y + end * cut.width / 2 == pytest.approx(moved - end * 0.2)
+
+
+def test_a_delay_shrinks_to_what_the_failure_needs() -> None:
+    late = LateScan(2.0, Pose(1.0, 0.0))
+    whole = replace(WHOLE, obstacles=[], faults=[late, Jump(Pose(1.0, 0.0), Pose(2.0, 0.0))])
+
+    def too_late(drive: Drive) -> bool:
+        return any(isinstance(fault, LateScan) and fault.delay > 0.8 for fault in drive.faults)
+
+    small, _ = minimize(whole, ROUTE, too_late)
+    [fault] = small.faults
+    assert isinstance(fault, LateScan)
+    assert 0.8 < fault.delay <= 0.95
+    assert fault.at is None
+    assert small.start == ROUTE[0]
+
+
+def test_a_jump_loses_its_turn_and_gets_shorter() -> None:
+    whole = replace(WHOLE, obstacles=[], faults=[Jump(Pose(2.0, 1.0, 1.0), Pose(1.0, 0.0))])
+
+    def far_to_the_left(drive: Drive) -> bool:
+        return any(isinstance(fault, Jump) and fault.at and fault.offset.y > 0.6 for fault in drive.faults)
+
+    small, _ = minimize(whole, ROUTE, far_to_the_left)
+    [fault] = small.faults
+    assert isinstance(fault, Jump)
+    assert fault.at is not None
+    assert fault.offset.yaw == 0.0
+    assert 0.6 < fault.offset.y <= 0.7
+    assert small.start == WHOLE.start

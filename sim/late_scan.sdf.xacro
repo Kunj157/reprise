@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!-- The same robot, but its scanner sends to /scan_true. sim/faults.py passes the scans on to /scan. -->
+<sdf version="1.6" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:property name="scan_topic" value="scan_true"/>
+    <xacro:include filename="waffle.sdf.xacro"/>
+</sdf>

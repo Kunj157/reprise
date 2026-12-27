@@ -1,0 +1,109 @@
+name: Sensor faults
+
+# The drives of docs/sensor-faults.md. The label "faults" on a pull request starts them.
+on:
+  pull_request:
+    branches: [dev]
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: faults-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cases:
+    name: Read the cases
+    if: github.event_name != 'pull_request' || github.event.label.name == 'faults'
+    runs-on: ubuntu-latest
+    outputs:
+      names: ${{ steps.read.outputs.names }}
+      runs: ${{ steps.read.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        run: |
+          cases=experiments/sensor_faults/cases.json
+          echo "names=$(jq -c 'map(.name)' $cases)" >> "$GITHUB_OUTPUT"
+          echo "runs=$(jq 'map(select(.name | startswith("clear"))) | length' $cases)" >> "$GITHUB_OUTPUT"
+
+  pair:
+    name: ${{ matrix.case }}
+    needs: cases
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJson(needs.cases.outputs.names) }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - name: Original, rebuild and rebuilt drive
+        run: >
+          experiments/sensor_faults/pair.sh experiments/sensor_faults/cases.json ${{ matrix.case }}
+          runs/faults/${{ matrix.case }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: fault-${{ matrix.case }}
+          path: runs/faults
+          retention-days: 30
+
+  minimize:
+    name: Minimize ${{ matrix.case }}
+    needs: pair
+    if: ${{ !cancelled() && needs.pair.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [late-1, turn-1]
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - uses: actions/download-artifact@v7
+        with:
+          name: fault-${{ matrix.case }}
+          path: runs/faults
+      - name: Cut the drive
+        run: >
+          uv run -q reprise minimize runs/faults/${{ matrix.case }}/original_run/rosbag2_* runs/small
+          --work runs/minimize
+      - name: The fault is still there, and it is smaller or simpler
+        run: |
+          jq '.faults, .start' runs/small/drive.json | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -e '.faults | length == 1' runs/small/drive.json
+          jq -e '.steps | any(.kept and (.what | test("^(late scan|scans|jump)")))' runs/small/origin.json
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: small-${{ matrix.case }}
+          path: |
+            runs/small
+            runs/minimize
+          retention-days: 30
+
+  report:
+    name: Fault report
+    needs: [cases, pair, minimize]
+    if: ${{ !cancelled() && needs.cases.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: fault-*
+          path: runs/faults
+          merge-multiple: true
+      - shell: bash
+        run: >
+          python3 experiments/sensor_faults/report.py runs/faults ${{ needs.cases.outputs.runs }}
+          | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The minimizer kept each failure
+        if: ${{ !cancelled() }}
+        run: '[ "${{ needs.minimize.result }}" = success ]'
