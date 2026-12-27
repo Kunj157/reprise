@@ -88,8 +88,17 @@ void a_clock_that_starts_again_during_a_drive_loses_only_the_old_times()
   CHECK(drive[0].topic == "/map" && drive[1].data == 1 && drive[2].data == 2);
 }
 
+void no_message_gets_a_time_before_zero()
+{
+  Window window(5 * SECOND, 1000);
+  window.keep({"/map", 0, 1, 1});
+  window.start_drive(2 * SECOND);
+  CHECK(window.drive().front().time == 0);
+}
+
 int main()
 {
+  no_message_gets_a_time_before_zero();
   between_drives_only_the_last_moments_stay();
   a_drive_stays_from_the_moments_before_it_to_its_end();
   the_map_stays_although_it_came_long_ago();

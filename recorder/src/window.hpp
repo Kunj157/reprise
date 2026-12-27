@@ -74,7 +74,8 @@ public:
   /// Return the drive and the moments before it, from old to new. Kept messages come first.
   std::vector<Message<Data>> drive() const
   {
-    const auto from = drive_start_ - lead_;
+    // A simulated clock starts at zero, and a recording cannot hold a time before that.
+    const auto from = std::max<int64_t>(drive_start_ - lead_, 0);
     std::vector<Message<Data>> found;
     for (const auto & [key, message] : kept_) {
       found.push_back(message);
