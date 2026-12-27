@@ -4,15 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reprise: robot failures become release tests</title>
+<meta property="og:image" content="https://kunj157.github.io/reprise/media/poster.jpg">
+<meta name="theme-color" content="#131412">
 <meta name="description" content="Reprise rebuilds a failed robot drive in simulation from its recording alone, and keeps it as a test that blocks bad releases.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="hero">
+<img id="poster" src="media/poster.jpg" alt="" fetchpriority="high">
+<canvas id="hero" role="img" aria-label="A real robot drives through a corridor. Its camera picture stands inside the walls that Reprise made from its map"></canvas>
+<div class="veil"></div>
 <header class="bar">
   <a class="brand" href="./"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>Reprise</a>
   <nav>
+    <a href="#film">Film</a>
+    <a href="#replay">Replay</a>
     <a href="#method">Method</a>
     <a href="#proof">Proof</a>
     <a href="#gate">Gate</a>
@@ -20,13 +28,54 @@
   </nav>
 </header>
 
+<section class="intro">
+    <h1>A robot fails once. Its recording tests every later release</h1>
+    <p>Reprise rebuilds the failed drive in simulation from the recording alone, cuts it to a small test, and blocks each release that fails it again.</p>
+    <div class="actions">
+      <a class="button" href="#film" id="watch"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 0l9 6-9 6z"/></svg>Watch the film</a>
+      <a class="button quiet" href="https://github.com/Kunj157/reprise">Code on GitHub</a>
+    </div>
+</section>
+<p class="source"><span>Real camera, laser and map. Walls by Reprise</span><a href="#sources">Source</a></p>
+</div>
+
 <main>
-  <section class="intro">
-    <h1>A robot fails once. Its recording becomes the test for every later release</h1>
-    <p>Reprise rebuilds the drive in simulation from the recording alone and checks that the robot fails there in the same way.</p>
+  <section id="film" class="film">
+    <div class="lead">
+      <h2>One wrong setting, from the failure to the blocked release</h2>
+      <p>84 seconds, made from the recordings of one full run on GitHub and one real drive.</p>
+    </div>
+    <video id="movie" controls playsinline preload="none" poster="media/film.jpg" width="1280" height="720">
+      <source src="media/film.mp4" type="video/mp4">
+    </video>
+    <div class="chapters" role="group" aria-label="Parts of the film">
+      <button data-at="0">Real drive</button>
+      <button data-at="24">Failure</button>
+      <button data-at="37">Rebuild</button>
+      <button data-at="49">Cut</button>
+      <button data-at="58.5">Gate</button>
+      <button data-at="70">Proof</button>
+    </div>
   </section>
 
-  <section class="replay" aria-label="Replay of a drive and its rebuild">
+  <section id="real" class="real">
+    <figure>
+      <img src="media/chair.jpg" width="1280" height="720" loading="lazy" alt="A black chair in a corridor, seen by the camera of a robot">
+      <canvas id="chair" aria-hidden="true"></canvas>
+    </figure>
+    <div>
+      <h2>It finds a real chair that the map does not show</h2>
+      <p>These are 20 seconds from a real robot in a university building. Reprise got the laser, the movement and the map, and marked this chair. It did not see the camera picture.</p>
+      <p>It also marked two other places. The floor there is empty while the robot looks at it, so something came later, behind the robot. In other parts of the drive, Reprise missed the chair.</p>
+      <p>This robot never ran Reprise. The recording is public, and only two steps ran on it: the walls and the search for objects.</p>
+    </div>
+  </section>
+
+  <section id="replay" class="replay" aria-label="Replay of a drive and its rebuild">
+    <div class="lead">
+      <h2>Turn it, stop it, compare it</h2>
+      <p>Two recordings from the simulator. The left drive is the original. The right one is its blind rebuild.</p>
+    </div>
     <div class="controls">
       <div class="cases" role="group" aria-label="Case">
         <button data-case="closed" aria-pressed="true">Door closed</button>
@@ -39,11 +88,11 @@
     <div class="twins">
       <figure>
         <figcaption><span>Original drive</span><span class="end" id="end-original"></span></figcaption>
-        <canvas id="original" role="img" aria-label="Floor plan of the original drive"></canvas>
+        <canvas id="original" role="img" aria-label="3D view of the original drive"></canvas>
       </figure>
       <figure>
         <figcaption><span>Rebuilt from recording</span><span class="end" id="end-rebuilt"></span></figcaption>
-        <canvas id="rebuilt" role="img" aria-label="Floor plan of the rebuilt drive"></canvas>
+        <canvas id="rebuilt" role="img" aria-label="3D view of the rebuilt drive"></canvas>
       </figure>
     </div>
     <div class="player">
@@ -52,10 +101,10 @@
       <output id="clock"></output>
     </div>
     <ul class="legend">
-      <li><i class="k-wall"></i>Wall</li>
       <li><i class="k-scan"></i>Laser points of the robot</li>
       <li><i class="k-box"></i>Box that is not on the map</li>
       <li><i class="k-fail"></i>First failed path search</li>
+      <li><i class="k-goal"></i>Goal</li>
     </ul>
   </section>
 
@@ -91,16 +140,18 @@
   <section class="split">
     <h2>What this does not show yet</h2>
     <div>
-      <p>All robots here are simulated, so this is no proof for a real robot. There is one kind of failure, one robot model and one floor plan. The laser scanner sees the box. An obstacle below the scanner, a moving person or a robot that loses its position needs more work.</p>
+      <p>All tests ran in simulation, so this is no proof for a real robot. On real data, only the walls and the search for objects ran so far. There is one kind of failure, one robot model and one floor plan. The laser scanner sees the box. An obstacle below the scanner, a moving person or a robot that loses its position needs more work.</p>
     </div>
   </section>
 </main>
 
-<footer>
+<footer id="sources">
+  <p>Real footage, laser and map: <a href="https://zenodo.org/records/18350696">Semantic2D dataset</a> by Zhanteng Xie, Yipeng Pan, Yinqiang Zhang, Jia Pan and Philip Dames, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Shortened and scaled, with laser and boxes drawn on top. The authors have no part in Reprise. 3D view with <a href="vendor/three.LICENSE">three.js</a>.</p>
   <span>Apache 2.0</span>
   <a href="https://github.com/Kunj157/reprise/blob/dev/docs/first-proof.md">Plan and limits of the proof</a>
   <a href="https://github.com/Kunj157">Kunj157</a>
 </footer>
 <script type="module" src="replay.js"></script>
+<script type="module" src="page.js"></script>
 </body>
 </html>
