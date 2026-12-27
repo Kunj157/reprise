@@ -46,6 +46,20 @@ ros2 run reprise_recorder recorder --ros-args -p folder:=/data/failures -p setti
 
 GitHub lets it run next to a full recording of the same drive and compares both. `experiments/whole_chain/run.sh runs/chain` sends one failure all the way: the recorder saves it, `minimize` cuts it, and the gate passes the good release and blocks the faulty one.
 
+## Collect recordings
+
+`reprise-server` takes the recordings of many robots. It keeps the files in an S3 storage and the facts about them in PostgreSQL.
+
+```bash
+cp deploy/.env.example deploy/.env   # then set your own values in it
+docker compose -f deploy/compose.yaml up -d --build --wait
+docker compose -f deploy/compose.yaml exec server reprise-server add-robot anna   # prints the token of this robot
+```
+
+The server listens on `127.0.0.1:8451`, and `/docs` describes its interface. A robot announces a file with its SHA-256 sum and gets signed links for the parts that are missing. If the network breaks, it asks again and sends only the rest. The same file from the same robot is stored one time.
+
+The server speaks plain HTTP. Put a proxy with TLS in front of it before robots use it over an open network.
+
 ## Try it
 
 You need Docker, [uv](https://docs.astral.sh/uv/) and about 6 GB of free disk space. A drive needs about one minute.
@@ -71,6 +85,7 @@ To record the faulty release and cut the failure to a scenario again, run `exper
 
 - `src/reprise`: the Python code. It reads recordings without ROS.
 - `docker`, `sim`: the image with ROS 2 Jazzy, Nav2 and Gazebo Harmonic, and the scripts for one drive. `sim/image.txt` names the exact image of all results.
+- `src/reprise/server`, `deploy`: the server and the files that start it. `deploy/test.sh` tests it with a real database and a real storage.
 - `recorder`: the ROS 2 node for the robot, and its tests that run without ROS.
 - `experiments/blocked_door`: the forty pairs of the proof, their positions and the report.
 - `robot`: the settings of the release that the gate checks. `scenarios`: the stored failures.

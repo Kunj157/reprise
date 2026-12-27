@@ -1,0 +1,29 @@
+name: Server
+
+on:
+  pull_request:
+    branches: [dev, main]
+    paths: [src/**, deploy/**, tests/**, pyproject.toml, uv.lock, .github/workflows/server.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server with a real ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {part: database and storage, script: deploy/test.sh}
+          - {part: container, script: deploy/smoke.sh}
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - run: ${{ matrix.script }}
